@@ -64,13 +64,14 @@ a { color: inherit; }
 #flock .links a:hover, #flock .links a:focus-visible { color: var(--h-accent); outline: none; }
 #flock .hint { margin: 8px 0 0; font: 400 11px/1.4 var(--h-mono); color: var(--h-mute); letter-spacing: .03em; }
 @media (max-width: 860px) {
-  #flock .h-wrap { align-items: flex-end; padding-top: 22svh; padding-bottom: 128px; }
+  #flock .h-wrap { align-items: flex-end; padding-top: 22svh; padding-bottom: 200px; }
   #flock h1 { font-size: 14vw; }
 }
 @media (max-width: 560px) {
   #flock .cols { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  #flock .links { display: flex; flex-wrap: wrap; gap: 0 18px; }
-  #flock .links a { gap: 6px; border-bottom: 0; }
+  #flock .links { display: flex; flex-wrap: nowrap; justify-content: space-between; gap: 0 8px; }
+  #flock .links a { gap: 3px; border-bottom: 0; white-space: nowrap; font-size: clamp(12.5px, 3.6vw, 14px); }
+  #flock .links .ar { font-size: 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) { #flock .links a { transition: none; } }
@@ -481,6 +482,7 @@ const H = {
   $('[data-links="flock"]').innerHTML = LINKS.map(l => `<li><a ${ext(l)} title="${esc(l.desc)}"><span>${esc(l.name)}</span><span class="ar" aria-hidden="true">↗</span></a></li>`).join('');
   $('[data-work="flock"]').innerHTML = WORK.map(w => `<li><span class="y">${w.y}</span><b>${esc(w.co)}</b><span class="n">${role(w)}</span></li>`).join('');
   document.querySelectorAll('[data-ava]').forEach(img => { img.src = AVATAR; });
+  if (matchMedia('(pointer: coarse)').matches) $('#flock .hint').textContent = 'Tap the sky to startle the flock.';
   H.init(); H.resize();
   const loop = t => { H.frame(t); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
