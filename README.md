@@ -19,7 +19,12 @@ Open `index.html` in a browser. There's no build step.
 
 ## Hosting
 
-Any static host works, since it's one file. Two easy options:
+Served by GitHub Pages from the `main` branch (root folder). The `CNAME` file sets the custom domain to `hellonoam.co`, and `.nojekyll` tells Pages to serve the files as they are, without a Jekyll build.
 
-- **GitHub Pages**: Settings → Pages → deploy from the `main` branch, root folder. Add `hellonoam.co` as the custom domain, then point the domain's DNS at GitHub Pages.
-- **The existing Caddy server** (the one serving `kids.` and `gate.`): copy `index.html` to the server and add a `hellonoam.co` site block that uses `file_server`.
+DNS for `hellonoam.co` (at the registrar):
+
+- `A` records for `@`: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
+- `AAAA` records for `@`: `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153`
+- `CNAME` for `www`: `hellonoam.github.io`
+
+The `gate.` and `kids.` subdomains have their own records and aren't affected.
