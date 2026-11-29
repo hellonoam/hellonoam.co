@@ -406,7 +406,7 @@ const H = {
     const R = 280 * this.dpr;
     for (let i = 0; i < this.n; i++) {
       const dx = this.x[i] - px, dy = this.y[i] - py, d = Math.hypot(dx, dy) + .01;
-      if (d < R) { const f = (1 - d / R) * 7 * this.dpr; this.vx[i] += dx / d * f; this.vy[i] += dy / d * f; }
+      if (d < R) { const f = (1 - d / R) * (reduced ? 2 : 7) * this.dpr; this.vx[i] += dx / d * f; this.vy[i] += dy / d * f; }
     }
   },
   // Hovering (or tapping) near someone shows their name.
@@ -420,9 +420,10 @@ const H = {
   },
   frame(t) {
     if (!this.n) return;
-    if (reduced && this.drawn) return;
     const { ctx, W, H: Hh, n, x, y, vx, vy, nx, dpr, att } = this;
-    const R = 40 * dpr, R2 = R * R, SEP = 17 * dpr, VMAX = 3.4 * dpr, VMIN = 1.8 * dpr;
+    // With Reduce Motion on, the scene keeps playing, just slower and calmer.
+    const slow = reduced ? .45 : 1;
+    const R = 40 * dpr, R2 = R * R, SEP = 17 * dpr, VMAX = 3.4 * dpr * slow, VMIN = 1.8 * dpr * slow;
     const ax = W * (att.x[0] + att.x[1] * Math.sin(t * .00021)), ay = att.h * (att.y[0] + att.y[1] * Math.sin(t * .00033 + 1.1));
     const cols = Math.ceil(W / R) + 1, rows = Math.ceil(Hh / R) + 1;
     if (!this.head || this.head.length !== cols * rows) this.head = new Int32Array(cols * rows);
@@ -452,7 +453,8 @@ const H = {
       vx[i] += fx; vy[i] += fy;
       const s = Math.hypot(vx[i], vy[i]) + 1e-6, cl = clamp(s, VMIN, VMAX) / s; vx[i] *= cl; vy[i] *= cl;
     }
-    if (!reduced) { for (let i = 0; i < n; i++) { x[i] += vx[i]; y[i] += vy[i]; } this.walk(t); }
+    for (let i = 0; i < n; i++) { x[i] += vx[i]; y[i] += vy[i]; }
+    this.walk(t);
     ctx.clearRect(0, 0, W, Hh);
     ctx.drawImage(this.land, 0, 0);
     ctx.globalAlpha = .82;
