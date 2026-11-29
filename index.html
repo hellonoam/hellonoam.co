@@ -64,7 +64,7 @@ a { color: inherit; }
 #flock .links a:hover, #flock .links a:focus-visible { color: var(--h-accent); outline: none; }
 #flock .hint { margin: 8px 0 0; font: 400 11px/1.4 var(--h-mono); color: var(--h-mute); letter-spacing: .03em; }
 @media (max-width: 860px) {
-  #flock .h-wrap { align-items: flex-end; padding-top: 40svh; padding-bottom: 128px; }
+  #flock .h-wrap { align-items: flex-end; padding-top: 22svh; padding-bottom: 128px; }
   #flock h1 { font-size: 14vw; }
 }
 @media (max-width: 560px) {
@@ -163,10 +163,10 @@ const H = {
     this.narrow = r.width <= 860;
     const vh = Math.min(Hh, innerHeight * dpr);
     this.ground = Hh - (this.narrow ? 62 : 70) * dpr;
-    this.skyBottom = this.narrow ? vh * .4 : Math.min(Hh * .74, this.ground - 110 * dpr);
-    this.att = this.narrow ? { x: [.5, .24], y: [.2, .07], h: vh } : { x: [.66, .17], y: [.36, .14], h: Hh };
+    this.skyBottom = this.narrow ? vh * .21 : Math.min(Hh * .74, this.ground - 110 * dpr);
+    this.att = this.narrow ? { x: [.5, .22], y: [.11, .035], h: vh } : { x: [.66, .17], y: [.36, .14], h: Hh };
     if (!same) {
-      const n = this.n = clamp(Math.round(r.width * Math.min(r.height, innerHeight) / 2300), 140, 560);
+      const area = r.width * Math.min(r.height, innerHeight), n = this.n = this.narrow ? clamp(Math.round(area / 3400), 80, 120) : clamp(Math.round(area / 2300), 140, 560);
       this.x = new Float32Array(n); this.y = new Float32Array(n); this.vx = new Float32Array(n); this.vy = new Float32Array(n); this.nx = new Int32Array(n);
       for (let i = 0; i < n; i++) {
         this.x[i] = W * (this.att.x[0] + (Math.random() - .5) * .25); this.y[i] = this.att.h * (this.att.y[0] + (Math.random() - .5) * .2);
