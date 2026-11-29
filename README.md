@@ -1,0 +1,25 @@
+# hellonoam.co
+
+My personal site. It's a single static page: a starling murmuration over a sunset skyline, with the family hanging out at the playground below.
+
+## Editing
+
+Everything is in `index.html`. The content sits at the top of the `<script>`:
+
+- `LINKS`: the links list (name, URL, tooltip text)
+- `WORK`: one line per job
+- `PARK`: who's in the park (adult, kid or dog, height, hair) and who holds Ginger's leash
+- `AVATAR`: the round portrait, embedded as a JPEG
+
+Fonts (Schibsted Grotesk and DM Mono) load from Google Fonts. Everything else is inline.
+
+## Running it locally
+
+Open `index.html` in a browser. There's no build step.
+
+## Hosting
+
+Any static host works, since it's one file. Two easy options:
+
+- **GitHub Pages**: Settings → Pages → deploy from the `main` branch, root folder. Add `hellonoam.co` as the custom domain, then point the domain's DNS at GitHub Pages.
+- **The existing Caddy server** (the one serving `kids.` and `gate.`): copy `index.html` to the server and add a `hellonoam.co` site block that uses `file_server`.
