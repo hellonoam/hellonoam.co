@@ -79,7 +79,8 @@ a { color: inherit; }
 /* (the text flips a little faster, around the middle of the sky's fade, so it's only briefly the same tone as the sky) */
 :root.theming body { transition: background-color 1.6s ease-in-out; }
 /* (only on what sets its own colour: anything that inherits one follows its parent, and would stall if it faded too) */
-:root.theming #flock, :root.theming #flock :is(.who span, .bio em, .lbl, .work .y, .work .n, .work .n i, .links .ar, .hint, .theme) { transition: color .6s ease-in-out .5s !important; }
+:root.theming #flock, :root.theming #flock :is(.who span, .bio em, .lbl, .work .y, .work .n, .work .n i, .links .ar, .theme) { transition: color .6s ease-in-out .5s !important; }
+:root.theming #flock .hint { transition: color .6s ease-in-out .5s, opacity 2.4s ease-in-out !important; }
 :root.theming #flock :is(ol, ul, li, .links a) { transition: border-color .6s ease-in-out .5s !important; }
 :root.theming #flock .ava { transition: box-shadow .6s ease-in-out .5s !important; }
 /* The light/dark switch: a small sun or moon in the top corner. */
@@ -111,7 +112,8 @@ a { color: inherit; }
 #flock .links a { display: flex; justify-content: space-between; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--h-line); font-size: 14px; font-weight: 700; text-decoration: none; }
 #flock .links .ar { font: 400 12px/1 var(--h-mono); color: var(--h-mute); }
 #flock .links a:hover, #flock .links a:focus-visible { color: var(--h-accent); outline: none; }
-#flock .hint { margin: 8px 0 0; font: 400 11px/1.4 var(--h-mono); color: var(--h-mute); letter-spacing: .03em; }
+#flock .hint { margin: 8px 0 0; font: 400 11px/1.4 var(--h-mono); color: var(--h-mute); letter-spacing: .03em; opacity: 0; transition: opacity 2.4s ease-in-out; }
+#flock .hint.in { opacity: 1; }
 @media (max-width: 860px) {
   #flock .h-wrap { align-items: flex-end; padding-top: 22svh; padding-bottom: 200px; }
   #flock h1 { font-size: 14vw; }
@@ -124,7 +126,7 @@ a { color: inherit; }
 }
 
 @media (prefers-reduced-motion: reduce) { #flock .links a { transition: none; } }
-#flock .hint.on { color: var(--h-ink); }
+#flock .hint.on { color: var(--h-ink); transition-duration: .3s; }
 </style>
 </head>
 <body>
@@ -144,7 +146,7 @@ a { color: inherit; }
         <div><p class="lbl">Work</p><ol class="work" data-work="flock"></ol></div>
         <div><p class="lbl">Links</p><ul class="links" data-links="flock"></ul></div>
       </div>
-      <p class="hint">Move through the flock to scatter it, click to startle it.</p>
+      <p class="hint"></p>
     </div>
   </div>
 </main>
@@ -883,16 +885,19 @@ const KITE = {
 };
 P.games = [SWING, KITE];
 
-// The hint line under the lists: a quiet invitation while idle, the controls and the numbers while playing.
+// The hint line under the lists: while idle, one quiet line (a different one each visit) that fades in after a moment;
+// while playing, the controls and the numbers.
+const IDLE = ['The gulls are jumpy today.', "Ginger's hoping someone says hi.", "Someone's waiting for a push.", 'Good wind for a kite today.', 'The girls are restless.'];
 let hintBase = '';
 function hint() {
   const el = $('#flock .hint'); if (!el || !hintBase) return;
   const k = KITE.on, s = SWING.on;
-  const txt = !k && !s ? hintBase + (coarse ? " The family's tappable too." : " The family's clickable too.")
+  const txt = !k && !s ? hintBase
     : k && s ? `kite: ${coarse ? 'drag' : 'arrows'}, ${KITE.height()} m up · swing: ${coarse ? 'tap it' : 'space'}, ${deg(SWING.amp)}°` + (coarse ? '' : ' · esc to stop')
     : (k ? KITE : SWING).status(coarse) + (coarse ? '' : ' · esc to stop');
   if (el.textContent !== txt) el.textContent = txt;
   el.classList.toggle('on', k || s);
+  if (k || s) el.classList.add('in');   // (a game started early shows its numbers at once, and the line stays up after)
 }
 // What each of them does when clicked.
 function poke(m, t) {
@@ -973,8 +978,14 @@ function play() {
   setTheme(root.dataset.theme === 'dark' ? 'dark' : 'light');
   btn.addEventListener('click', e => { setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark', true, true); if (e.detail) btn.blur(); });   // (blur after a click, so space goes back to the swing)
   dark.addEventListener('change', () => { let saved; try { saved = localStorage.getItem('theme'); } catch (e) {} if (!saved) setTheme(dark.matches ? 'dark' : 'light', false, true); });
-  if (coarse) $('#flock .hint').textContent = 'Tap the sky to startle the flock.';
-  hintBase = $('#flock .hint').textContent;
+  // Not last visit's line again; shown 3s after the page is first actually seen (not while it waits in a background tab).
+  let seen; try { seen = parseInt(localStorage.getItem('hint'), 10); } catch (e) {}
+  const again = seen >= 0 && seen < IDLE.length;
+  let i = Math.floor(Math.random() * (IDLE.length - (again ? 1 : 0))); if (again && i >= seen) i++;
+  try { localStorage.setItem('hint', i); } catch (e) {}
+  hintBase = IDLE[i];
+  const reveal = () => setTimeout(() => $('#flock .hint').classList.add('in'), 3000);
+  if (document.hidden) document.addEventListener('visibilitychange', reveal, { once: true }); else reveal();
   H.init(); H.resize(); play(); hint();
   const loop = t => { H.frame(t); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
