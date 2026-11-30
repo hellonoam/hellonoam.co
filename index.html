@@ -7,16 +7,26 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="description" content="Noam Szpiro: engineer and two-time founder.">
+<meta name="theme-color" content="#f9eee4">
+<script>
+// Light (sunset) or dark (night), picked before first paint: the visitor's saved choice, else their system's.
+(() => { let t; try { t = localStorage.getItem('theme'); } catch (e) {}
+  if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.dataset.theme = t; })();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400..900&display=swap">
 <style>
-/* hellonoam.co: a starling murmuration over a sunset skyline, the family at the playground below. One light look, set explicitly. */
+/* hellonoam.co: a starling murmuration over a sunset skyline, the family at the playground below.
+   Two looks: light is the sunset, dark is the same park at night. <html data-theme> picks one (set in <head>). */
 :root { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; }
 body { background: #f9eee4; -webkit-font-smoothing: antialiased; }
+:root[data-theme="dark"] body { background: #262a57; }
 a { color: inherit; }
 .scene { display: block; position: relative; overflow: clip; }
 
@@ -32,13 +42,52 @@ a { color: inherit; }
   --h-mute: #6e4c4a;
   --h-line: rgba(42, 26, 29, .2);
   --h-accent: #6d2a8c;
+  --h-bg: #f9eee4;
   --h-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
   --h-mono: "DM Mono", ui-monospace, Menlo, monospace;
+  background: #f9eee4; isolation: isolate;
+  color: var(--h-ink); font-family: var(--h-sans);
+}
+/* The sky is two layers, the sunset and the evening, so switching looks cross-fades instead of snapping. */
+#flock::before, #flock::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+#flock::before {
   background:
     radial-gradient(circle at 76% 92%, rgba(255, 232, 170, .95) 0, rgba(255, 205, 140, .6) 10vh, rgba(255, 180, 120, 0) 32vh),
     linear-gradient(180deg, #f9eee4 0%, #f9dcc3 40%, #f5b791 74%, #ec8f6f 100%);
-  color: var(--h-ink); font-family: var(--h-sans);
 }
+/* Early evening: an indigo sky, the last of the sunset glowing behind the skyline, and a pale moon up in the corner. */
+#flock::after {
+  background:
+    radial-gradient(circle at 76% 94%, rgba(255, 168, 130, .45) 0, rgba(240, 140, 130, .2) 12vh, rgba(200, 120, 140, 0) 34vh),
+    radial-gradient(circle at 82% 17%, #f5efe0 0, #f5efe0 11px, rgba(245, 239, 224, .18) 12.5px, rgba(245, 239, 224, .05) 8vh, rgba(245, 239, 224, 0) 20vh),
+    linear-gradient(180deg, #232757 0%, #353a70 40%, #56497f 68%, #8a5e8b 86%, #c27b85 100%);
+  opacity: 0; transition: opacity 1.6s ease-in-out;
+}
+@media (max-width: 860px) { #flock::after { background:
+    radial-gradient(circle at 76% 97%, rgba(255, 168, 130, .45) 0, rgba(240, 140, 130, .2) 10vh, rgba(200, 120, 140, 0) 26vh),
+    radial-gradient(circle at 84% 6%, #f5efe0 0, #f5efe0 10px, rgba(245, 239, 224, .18) 11.5px, rgba(245, 239, 224, .05) 6vh, rgba(245, 239, 224, 0) 15vh),
+    linear-gradient(180deg, #232757 0%, #353a70 40%, #56497f 68%, #8a5e8b 86%, #c27b85 100%); } }
+:root[data-theme="dark"] #flock {
+  --h-ink: #f4eff9;
+  --h-mute: #cbbfdf;
+  --h-line: rgba(244, 239, 249, .22);
+  --h-accent: #e2bcff;
+  --h-bg: #262a57;
+}
+:root[data-theme="dark"] #flock::after { opacity: 1; }
+/* While the look changes, the text and lines fade along with the sky (only then, so hovers stay quick). */
+/* (the text flips a little faster, around the middle of the sky's fade, so it's only briefly the same tone as the sky) */
+:root.theming body { transition: background-color 1.6s ease-in-out; }
+/* (only on what sets its own colour: anything that inherits one follows its parent, and would stall if it faded too) */
+:root.theming #flock, :root.theming #flock :is(.who span, .bio em, .lbl, .work .y, .work .n, .work .n i, .links .ar, .hint, .theme) { transition: color .6s ease-in-out .5s !important; }
+:root.theming #flock :is(ol, ul, li, .links a) { transition: border-color .6s ease-in-out .5s !important; }
+:root.theming #flock .ava { transition: box-shadow .6s ease-in-out .5s !important; }
+/* The light/dark switch: a small sun or moon in the top corner. */
+#flock .theme { position: absolute; z-index: 2; top: max(12px, env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px));
+  width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--h-mute); cursor: pointer; }
+#flock .theme:hover, #flock .theme:focus-visible { color: var(--h-ink); background: var(--h-line); outline: none; }
+#flock .theme svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+:root[data-theme="dark"] #flock .theme .moon, :root:not([data-theme="dark"]) #flock .theme .sun { display: none; }
 #flock canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #flock .h-wrap { position: relative; z-index: 1; min-height: 100svh; display: flex; align-items: center; pointer-events: none; max-width: 1480px; margin: 0 auto;
   padding-block: clamp(20px, 4vh, 48px) 124px;
@@ -46,7 +95,7 @@ a { color: inherit; }
   padding-right: max(clamp(16px, 5vw, 80px), env(safe-area-inset-right, 0px)); }
 #flock .h-copy { pointer-events: auto; width: min(600px, 100%); }
 #flock .who { display: flex; align-items: center; gap: 14px; }
-#flock .ava { width: 76px; height: 76px; background: #f2d2b9; box-shadow: 0 0 0 2px #f9eee4, 0 0 0 3.5px var(--h-ink); }
+#flock .ava { width: 76px; height: 76px; background: #f2d2b9; box-shadow: 0 0 0 2px var(--h-bg), 0 0 0 3.5px var(--h-ink); }
 #flock .who span { font: 400 12px/1.5 var(--h-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--h-mute); }
 #flock h1 { margin: min(2.6vh, 22px) 0 min(2vh, 16px); font-weight: 800; font-size: min(6.4vw, 11vh, 112px); line-height: .9; letter-spacing: -.05em; }
 #flock .bio { margin: 0 0 min(3.6vh, 30px); max-width: 34ch; font-size: clamp(17px, 1.35vw, 20px); line-height: 1.45; text-wrap: pretty; }
@@ -82,6 +131,10 @@ a { color: inherit; }
 <!-- ══════════ H · Flock ══════════ -->
 <main class="scene" id="flock">
   <canvas id="h-canvas" aria-hidden="true"></canvas>
+  <button class="theme" type="button" aria-label="Switch to dark mode">
+    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+  </button>
   <div class="h-wrap">
     <div class="h-copy">
       <div class="who"><div class="ava"><img data-ava alt="Cartoon of Noam"></div><span>Noam Szpiro · hellonoam.co</span></div>
@@ -120,8 +173,8 @@ const PARK = [
   { name: 'Noam',   kind: 'adult', h: 1,   hair: 'short' },
   { name: 'Danit',  kind: 'adult', h: .94, hair: 'long' },
   { name: 'Romy',   kind: 'kid',   h: .72, hair: 'pony' },
-  { name: 'Maya',   kind: 'kid',   h: .6,  hair: 'bob' },
-  { name: 'Gali',   kind: 'kid',   h: .48, hair: 'pigtails' },
+  { name: 'Maya',   kind: 'kid',   h: .56, hair: 'bob' },        // Maya and Gali are twins: same height
+  { name: 'Gali',   kind: 'kid',   h: .56, hair: 'pigtails' },
   { name: 'Ginger', kind: 'dog',   h: .78, leash: 'Noam' },
 ];
 // The illustrated avatar used for the small round portrait (E–H).
@@ -132,6 +185,31 @@ const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* The canvas colours for each look. Light is the sunset; dark is the same park in the early evening: lights coming on,
+   the first few stars, pale birds against the darker sky. */
+const PAL = {
+  light: { bg: '#f9eee4', city: '#c27d72', field: '#a3585a', dash: '#93494f', tree: '#7a3e47', play: '#6a3540', chute: '#80444d',
+    person: '#3a2128', dog: '#7a3a2a', bird: '#24171f', birdA: .92, tag: 'rgba(249,238,228,.85)', ink: '#2a1a1d',
+    kite: '#6d2a8c', line: 'rgba(42,26,29,.5)', tail: '#3a2128', spar: 'rgba(249,238,228,.55)', star: null, window: null },
+  dark: { bg: '#262a57', city: '#4b3c69', field: '#3b2e55', dash: '#33284b', tree: '#2b2143', play: '#231a35', chute: '#2b2140',
+    person: '#1a1324', dog: '#5a3029', bird: '#f1e8f4', birdA: .85, tag: 'rgba(35,39,87,.85)', ink: '#f4eff9',
+    kite: '#c99bf0', line: 'rgba(240,232,250,.5)', tail: '#e3d8f0', spar: 'rgba(35,39,87,.45)', star: '#fbf4e6', window: '#f5cd85' },
+};
+let pal = PAL[document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'];
+// Switching looks fades over LOOK.dur: `mix` runs 0 (light) to 1 (dark) and `pal` is blended along the way.
+const LOOK = { mix: pal === PAL.dark ? 1 : 0, from: 0, to: pal === PAL.dark ? 1 : 0, t0: 0, dur: 1600 };
+const rgba = (c => s => c[s] || (c[s] = s[0] === '#' ? [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)).concat(1) : s.match(/[\d.]+/g).map(Number)))({});
+function blendPal(f) {
+  const o = {};
+  for (const k in PAL.light) {
+    const a = PAL.light[k], b = PAL.dark[k];
+    if (typeof a === 'number') o[k] = a + (b - a) * f;
+    else if (!a || !b) o[k] = f < .5 ? a : b;
+    else { const x = rgba(a), y = rgba(b), m = i => x[i] + (y[i] - x[i]) * f; o[k] = `rgba(${m(0) | 0},${m(1) | 0},${m(2) | 0},${m(3).toFixed(3)})`; }
+  }
+  return o;
+}
 
 /* Pointer tracking relative to a canvas, in device pixels. */
 function track(canvas, st) {
@@ -151,7 +229,7 @@ function track(canvas, st) {
 const H = {
   id: 'flock', soft: true,
   init() {
-    this.cv = $('#h-canvas'); this.ctx = this.cv.getContext('2d'); this.land = document.createElement('canvas');
+    this.cv = $('#h-canvas'); this.ctx = this.cv.getContext('2d'); this.land = document.createElement('canvas'); this.landDk = document.createElement('canvas');
     this.p = { x: 0, y: 0, vx: 0, vy: 0, in: false, last: -1e9, down: (x, y) => this.scare(x, y) };
     track(this.cv, this.p); this.n = 0; this.park = [];
   },
@@ -200,7 +278,7 @@ const H = {
       return {
         ...p, dog, kid: p.kind === 'kid', off, x: this.home + off, y: 0, vx: 0, vy: 0, dir: 1,
         ph: Math.random() * 6.283, s: u, pose: 'walk', st: 'fam', next: 2500 + Math.random() * 5000, goal: 0, stub: 0,
-        max: (dog ? 2 : p.kind === 'kid' ? 1.3 : .7) * dpr, col: dog ? '#7a3a2a' : '#3a2128',
+        max: (dog ? 2 : p.kind === 'kid' ? 1.3 : .7) * dpr,
       };
     });
     this.dogs = this.park.filter(m => m.dog);
@@ -209,22 +287,44 @@ const H = {
     if (this.holder) this.holder.holds = true;
     P.repark();
   },
-  drawLand() {
-    const m = this.land, g = m.getContext('2d'), { W, H: Hh, dpr } = this;
+  // The skyline, grass, trees and playground for both looks, drawn once per size and cross-faded in frame().
+  drawLand() { this.paintLand(this.land, PAL.light); this.paintLand(this.landDk, PAL.dark); },
+  paintLand(m, look) {
+    const keep = pal; pal = look;
+    const g = m.getContext('2d'), { W, H: Hh, dpr } = this;
     m.width = W; m.height = Hh;
     const vh = Math.min(Hh, innerHeight * dpr), field = this.ground - 16 * dpr;
     let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    g.fillStyle = '#c27d72';
+    // (stars and windows draw from their own random numbers, so the skyline is the same in both looks)
+    const rnd2 = (k => () => (k = (k * 16807) % 2147483647) / 2147483647)(11);
+    if (pal.star) {   // the first few stars, high up and kept clear of the moon (see the evening sky in the CSS)
+      const mx = W * (this.narrow ? .84 : .82), my = Hh * (this.narrow ? .06 : .17);
+      g.fillStyle = pal.star;
+      for (let i = Math.round(W * field / (dpr * dpr * 22000)); i > 0; i--) {
+        const x = rnd2() * W, y = Math.pow(rnd2(), 1.8) * field * .6, r = (.45 + rnd2() * .6) * dpr, a = .2 + rnd2() * .45;
+        if (Math.hypot(x - mx, y - my) < 44 * dpr) continue;
+        g.globalAlpha = a; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();
+      }
+      g.globalAlpha = 1;
+    }
+    g.fillStyle = pal.city;
+    const blds = [];
     for (let x = -10 * dpr; x < W;) {
       const w = (24 + rnd() * 46) * dpr, h = (.05 + rnd() * .09) * vh;
-      g.fillRect(x, field - h, w + 1, h + 2);
+      g.fillRect(x, field - h, w + 1, h + 2); blds.push([x, w, h]);
       if (rnd() < .18) g.fillRect(x + w * .4, field - h - 16 * dpr, 2 * dpr, 16 * dpr);
       x += w;
     }
-    g.fillStyle = '#a3585a'; g.fillRect(0, field, W, Hh - field);
-    g.fillStyle = '#93494f';
+    if (pal.window) {   // a few windows still lit
+      g.fillStyle = pal.window;
+      for (const [x, w, h] of blds) for (let wy = field - h + 6 * dpr; wy < field - 6 * dpr; wy += 7 * dpr) for (let wx = x + 5 * dpr; wx < x + w - 6 * dpr; wx += 6 * dpr)
+        if (rnd2() < .08) { g.globalAlpha = .35 + rnd2() * .5; g.fillRect(wx, wy, 2 * dpr, 2.6 * dpr); }
+      g.globalAlpha = 1;
+    }
+    g.fillStyle = pal.field; g.fillRect(0, field, W, Hh - field);
+    g.fillStyle = pal.dash;
     for (let x = 0; x < W; x += (10 + rnd() * 26) * dpr) g.fillRect(x, field + 4 * dpr + rnd() * (Hh - field - 6 * dpr), (3 + rnd() * 7) * dpr, 1.5 * dpr);
-    g.fillStyle = '#7a3e47';
+    g.fillStyle = pal.tree;
     for (const tx of [.02, .055, .95, .982]) {
       const x = W * tx, h = (46 + rnd() * 34) * dpr;
       g.fillRect(x - dpr, field - h * .5, 2.5 * dpr, h * .5 + 6 * dpr);
@@ -234,17 +334,18 @@ const H = {
     for (const sl of this.slides || []) {
       const { hP, len } = sl, line = (x0, y0, x1, y1) => { g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
       g.save(); g.translate(sl.x, this.ground); g.scale(sl.dir * sl.u, sl.u);
-      g.lineCap = 'round'; g.strokeStyle = '#6a3540';
+      g.lineCap = 'round'; g.strokeStyle = pal.play;
       g.lineWidth = 1.6; line(0, 0, 0, -hP); line(10, 0, 10, -hP);
       g.lineWidth = 2.2; line(-1, -hP, 11, -hP);
       g.lineWidth = 1.1; line(0, -hP, 0, -hP - 7); line(10, -hP, 10, -hP - 7); line(0, -hP - 7, 10, -hP - 7);
       g.lineWidth = 1.3; line(-8.5, 0, -2, -hP); line(-5.5, 0, 1, -hP);
       for (let k = 1; k < hP / 5; k++) { const f = k * 5 / hP; line(-8.5 + 6.5 * f, -hP * f, -5.5 + 6.5 * f, -hP * f); }
-      g.strokeStyle = '#80444d'; g.lineWidth = 3.2;
+      g.strokeStyle = pal.chute; g.lineWidth = 3.2;
       g.beginPath(); g.moveTo(10, -hP); g.quadraticCurveTo(10 + len * .3, -hP * .12, 10 + len, -1.5); g.stroke();
       g.restore();
     }
     P.draw('land', g);
+    pal = keep;
   },
   ladder(sl, k) { return [sl.x + sl.dir * (-7 + 6.5 * k) * sl.u, this.ground - sl.hP * k * sl.u]; },
   chute(sl, k) {
@@ -320,7 +421,7 @@ const H = {
       m.pose = 'walk'; m.arms = m.legs = m.lean = null;
       if (P.drive(m, t)) { m.ph += Math.abs(m.vx) / ((m.dog ? 5 : 6) * m.s * m.h); continue; }   // a game has them
       if (m.kid && this.play(m, t)) continue;
-      const tx = clamp(m.dog ? this.dogTarget(m, t) : m.kid ? this.kidTarget(m, t) : g.x + m.off * (g.dir || 1), 24 * dpr, this.W - 24 * dpr);
+      const tx = clamp(m.dog ? this.dogTarget(m, t) : m.kid ? this.kidTarget(m, t) : m.pullUntil > t ? m.pullX : g.x + m.off * (g.dir || 1), 24 * dpr, this.W - 24 * dpr);
       const dx = tx - m.x, want = clamp(dx * .025, -1, 1) * m.max;
       m.vx += (want - m.vx) * .07; m.x += m.vx; m.y = 0;
       if (Math.abs(m.vx) > .06 * dpr) m.dir = m.vx > 0 ? 1 : -1;
@@ -329,6 +430,9 @@ const H = {
         if (Math.abs(look - m.x) > 10 * dpr) m.dir = look > m.x ? 1 : -1;
       }
       m.ph += Math.abs(m.vx) / ((m.dog ? 5 : 6) * m.s * m.h);
+      if (t - (m.hopT || -1e9) < 600) {   // clicked: a happy little jump, arms up
+        m.y = -Math.sin((t - m.hopT) / 600 * Math.PI) * 14 * m.s * m.h; m.arms = [2.75, 2.95]; m.legs = [.3, -.2];
+      }
     }
     // The leash: past its length the dog follows, unless she's being stubborn, then it's a tug of war.
     const h = this.holder, d = this.ginger;
@@ -358,7 +462,7 @@ const H = {
     const baseY = this.ground + m.y - bob;
     ctx.save();
     ctx.translate(m.x, baseY); ctx.scale(m.dir * kk, kk); ctx.rotate(lean);
-    ctx.strokeStyle = ctx.fillStyle = m.col; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = ctx.fillStyle = pal.person; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     const limb = (x0, y0, ang, len, w) => { ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + Math.sin(ang) * len, y0 + Math.cos(ang) * len); ctx.stroke(); };
     const base = ctx.globalAlpha, legLen = m.pose === 'sit' ? L * .9 : L;
     ctx.globalAlpha = base * .6;
@@ -382,12 +486,13 @@ const H = {
   },
   drawDog(d, t) {
     const { ctx } = this, air = d.y < 0, run = Math.min(1, Math.abs(d.vx) / (1.6 * this.dpr)), kd = d.s * d.h;
-    const sw = Math.sin(d.ph), sw2 = Math.sin(d.ph + .5), head = d.sniff ? 4.5 : 0;
-    const baseY = this.ground + d.y - (air || d.brace ? 0 : Math.abs(sw) * 1.2 * run * d.s);
+    const bk = t - (d.barkT || -1e9) < 420 ? Math.sin((t - d.barkT) / 420 * Math.PI) : 0;   // clicked: a bark
+    const sw = Math.sin(d.ph), sw2 = Math.sin(d.ph + .5), head = d.sniff ? 4.5 : -3.5 * bk;
+    const baseY = this.ground + d.y - (air || d.brace ? 0 : Math.abs(sw) * 1.2 * run * d.s) - bk * 2 * d.s;
     ctx.save();
     ctx.translate(d.x, baseY); ctx.scale(d.dir * kd, kd);
     if (d.brace) ctx.rotate(-.2);
-    ctx.fillStyle = ctx.strokeStyle = d.col; ctx.lineCap = 'round';
+    ctx.fillStyle = ctx.strokeStyle = pal.dog; ctx.lineCap = 'round';
     const A = d.brace ? [.6, .5, .55, .45] : air ? [.95, .75, -.95, -.75] : [sw * .8 * run, sw2 * .8 * run, -sw * .8 * run, -sw2 * .8 * run];
     const hips = [9, 6.5, -8, -10.5];
     ctx.lineWidth = 2.6;
@@ -396,6 +501,7 @@ const H = {
     ctx.beginPath(); ctx.ellipse(11, -19 + head * .4, 4.2, 6, .5 + head * .08, 0, 6.283); ctx.fill();
     ctx.beginPath(); ctx.ellipse(15.5, -23.5 + head, 5.2, 4.4, 0, 0, 6.283); ctx.fill();
     ctx.beginPath(); ctx.ellipse(20.5, -22.2 + head * 1.2, 4, 2.6, .15 + head * .06, 0, 6.283); ctx.fill();
+    if (bk > .2) { ctx.beginPath(); ctx.ellipse(19.6, -19.4 + head * 1.2, 3.6, 1.3, .2 + .55 * bk, 0, 6.283); ctx.fill(); }   // jaw open
     ctx.beginPath(); ctx.ellipse(13, -27 + head, 2.4, 4.2, air ? -1.2 : -.6 + Math.cos(d.ph) * .3 * run, 0, 6.283); ctx.fill();
     ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(-12, -17);
     ctx.quadraticCurveTo(-17, -20, air ? -21 : -19, -25 + (d.brace ? 2 : Math.sin(t * .02 + d.ph) * 2.5)); ctx.stroke();
@@ -409,8 +515,24 @@ const H = {
     if (!h || !d || !h.hand || !d.collar) return;
     const { ctx, dpr } = this, [x0, y0] = h.hand, [x1, y1] = d.collar;
     const slack = Math.max(0, this.leash - Math.hypot(x1 - x0, y1 - y0));
-    ctx.strokeStyle = '#3a2128'; ctx.lineWidth = 1.1 * dpr; ctx.lineCap = 'round';
+    ctx.strokeStyle = pal.person; ctx.lineWidth = 1.1 * dpr; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo((x0 + x1) / 2, Math.max(y0, y1) + slack * .55, x1, y1); ctx.stroke();
+  },
+  // Who's under a point (device px), for clicks and the pointer cursor. Generous, since they're small.
+  who(x, y) {
+    const dpr = this.dpr, slack = (coarse ? 10 : 4) * dpr;
+    let best = null, bd = 1e9;
+    for (const m of this.park) {
+      const k = m.s * m.h; let cx = m.x, cy, rx, ry;
+      if (m === SWING.rider && m.swingSt === 'on') {   // on the swing: around the seat, along the chain
+        cx = SWING.sx + Math.sin(SWING.th) * (SWING.L - 12 * k); cy = SWING.top + Math.cos(SWING.th) * (SWING.L - 12 * k); rx = ry = 22 * k;
+      } else if (m.dog) { cx = m.x + m.dir * 4 * k; cy = this.ground + m.y - 15 * k; rx = 20 * k; ry = 15 * k; }
+      else { const tall = (m.kid ? 42 : 47) * k; cy = this.ground + m.y - tall / 2; rx = 9 * k; ry = tall / 2; }
+      rx = Math.max(rx, 7 * dpr) + slack; ry += slack;
+      const q = Math.max(Math.abs(x - cx) / rx, Math.abs(y - cy) / ry);   // how deep inside their box (0 = centre)
+      if (q < 1 && q < bd) { bd = q; best = m; }   // where two overlap (Ginger at Noam's feet), the nearer centre wins
+    }
+    return best;
   },
   scare(px, py) {
     const R = 280 * this.dpr;
@@ -422,7 +544,7 @@ const H = {
   // Each bird is a little doodled gull: two curved wings that flap, drawn level.
   drawBirds() {
     const { ctx, n, x, y, vx, vy, dpr, ph, dep } = this, beat = reduced ? .5 : 1;
-    ctx.strokeStyle = '#24171f'; ctx.lineWidth = 1.25 * dpr; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.globalAlpha = .92;
+    ctx.strokeStyle = pal.bird; ctx.lineWidth = 1.25 * dpr; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.globalAlpha = pal.birdA;
     ctx.beginPath();
     for (let i = 0; i < n; i++) {
       ph[i] += (.2 + Math.hypot(vx[i], vy[i]) / dpr * .05) * beat;
@@ -438,9 +560,9 @@ const H = {
     const { ctx, dpr } = this, tall = (m.dog ? 30 : m.kid ? 18 + 13 + 12 : 21 + 16 + 10) * m.s * m.h;
     const fs = 11 * dpr; ctx.font = `500 ${fs}px "DM Mono", ui-monospace, monospace`;
     const w = ctx.measureText(m.name).width, x = m.x - w / 2, y = this.ground + m.y - tall - 10 * dpr;
-    ctx.fillStyle = 'rgba(249,238,228,.85)'; ctx.beginPath();
+    ctx.fillStyle = pal.tag; ctx.beginPath();
     ctx.roundRect ? ctx.roundRect(x - 6 * dpr, y - fs, w + 12 * dpr, fs + 8 * dpr, 4 * dpr) : ctx.rect(x - 6 * dpr, y - fs, w + 12 * dpr, fs + 8 * dpr);
-    ctx.fill(); ctx.fillStyle = '#2a1a1d'; ctx.fillText(m.name, x, y + 1 * dpr);
+    ctx.fill(); ctx.fillStyle = pal.ink; ctx.fillText(m.name, x, y + 1 * dpr);
   },
   frame(t) {
     if (!this.n) return;
@@ -481,14 +603,20 @@ const H = {
     for (let i = 0; i < n; i++) { x[i] += vx[i]; y[i] += vy[i]; }
     this.walk(t);
     ctx.clearRect(0, 0, W, Hh);
-    ctx.drawImage(this.land, 0, 0);
+    if (LOOK.mix !== LOOK.to) {   // mid-switch between light and dark: ease the blend along
+      const k = clamp((t - LOOK.t0) / LOOK.dur, 0, 1), e = k < .5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2;
+      LOOK.mix = k >= 1 ? LOOK.to : LOOK.from + (LOOK.to - LOOK.from) * e;
+      pal = LOOK.mix === LOOK.to ? PAL[LOOK.to ? 'dark' : 'light'] : blendPal(LOOK.mix);
+    }
+    if (LOOK.mix < 1) ctx.drawImage(this.land, 0, 0);
+    if (LOOK.mix > 0) { ctx.globalAlpha = LOOK.mix; ctx.drawImage(this.landDk, 0, 0); ctx.globalAlpha = 1; }
     P.draw('under', ctx, t);
     ctx.globalAlpha = .82;
     for (const m of [...this.park].sort((a, b) => b.h - a.h)) m.dog ? this.drawDog(m, t) : this.drawPerson(m);
     this.drawLeash();
     ctx.globalAlpha = 1;
     P.draw('over', ctx, t);
-    if (this.p.in && t - this.p.last < 2500 && this.p.y > this.ground - 70 * dpr) {
+    if (this.p.in && t - this.p.last < 2500 && this.p.y > this.ground - 70 * dpr && !(this.quiet > t)) {   // (not right after a click: let the reaction show)
       let best = null, bd = 34 * dpr;
       for (const m of this.park) { const d = Math.abs(m.x - this.p.x); if (d < bd) { bd = d; best = m; } }
       if (best) this.label(best);
@@ -540,7 +668,7 @@ const P = {
     this.fx = this.fx.filter(f => t - f.t0 < 1400);
     const dpr = H.dpr;
     ctx.font = `500 ${11 * dpr}px "DM Mono", ui-monospace, monospace`; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
-    ctx.strokeStyle = 'rgba(249,238,228,.85)'; ctx.lineWidth = 3 * dpr; ctx.fillStyle = '#2a1a1d';
+    ctx.strokeStyle = pal.tag; ctx.lineWidth = 3 * dpr; ctx.fillStyle = pal.ink;
     for (const f of this.fx) {
       const k = Math.max(0, t - f.t0) / 1400, y = f.y - k * 18 * dpr;
       ctx.globalAlpha = clamp((1 - k) * 2.5, 0, 1);
@@ -555,7 +683,7 @@ const P = {
 const SWING = {
   on: false, last: 0, rider: null,
   status(c) { return `${c ? 'tap the swing' : 'space'} to push as the seat comes back · ${deg(this.amp)}°` + (this.best > .2 ? ` (best ${deg(this.best)}°)` : ''); },
-  reset() { this.clear(); this.th = 0; this.w = 0; this.amp = 0; this.best = 0; this.turn = 0; this.pushT = -1e9; this.lastPush = 0; this.since = 0; this.hintT = 0; this.wheeT = 0; },
+  reset() { this.clear(); this.th = 0; this.w = 0; this.amp = 0; this.best = 0; this.turn = 0; this.pushT = -1e9; this.lastPush = 0; this.since = 0; this.hintT = 0; this.wheeT = 0; this.auto = 0; },
   clear() { const r = this.rider; if (r) { r.swingSt = null; if (r.st === 'swing') r.st = 'back'; } this.rider = null; },
   layout() {
     const u = H.u, dpr = H.dpr;
@@ -565,20 +693,25 @@ const SWING = {
   },
   land(g) {   // the frame, side on: an A with the top bar end-on
     const u = H.u, { sx, top } = this, gr = H.ground;
-    g.save(); g.strokeStyle = g.fillStyle = '#6a3540'; g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = 1.7 * u;
+    g.save(); g.strokeStyle = g.fillStyle = pal.play; g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = 1.7 * u;
     g.beginPath(); g.moveTo(sx - 21 * u, gr); g.lineTo(sx, top); g.lineTo(sx + 21 * u, gr); g.stroke();
     g.beginPath(); g.arc(sx, top, 2.2 * u, 0, 6.283); g.fill();
     g.restore();
   },
-  start(t) { this.call(t); },
-  stop() { this.clear(); },
+  start(t) { if (!this.rider) this.call(t); },
+  stop() { this.clear(); this.auto = 0; },
+  take(m, t) {   // a girl was clicked: she goes to the swing, and whoever's on it hops off
+    if (KITE.flyer === m) { KITE.on = false; KITE.clear(); hint(); }
+    const r = this.rider; if (r && r !== m) { r.swingSt = null; if (r.st === 'swing') r.st = 'back'; }
+    if (r !== m) { this.rider = m; m.swingSt = 'wait'; this.since = t; }
+  },
   call(t) {   // the next girl in line comes over (not whoever is flying the kite)
     const kids = ['Gali', 'Maya', 'Romy'].map(n => H.park.find(m => m.name === n)).filter(m => m && m !== KITE.flyer);
     if (!kids.length) return;
     const r = kids[this.turn++ % kids.length]; r.swingSt = 'wait'; this.rider = r; this.since = t;
   },
   press(k, t) { if (k === 'space') this.push(t); },
-  push(t) {
+  push(t, quiet) {   // quiet: one of Noam's own pushes after a click, no words
     const h = H.holder, u = H.u, F = this.F, r = this.rider;
     this.pushT = t;
     if (!r || r.swingSt !== 'on') return;
@@ -588,11 +721,11 @@ const SWING = {
     if (fwd < -.008) { this.w *= .4; this.lastPush = t; P.pop(seat, y, 'oof', t); return; }           // into her as she came back
     const q = 1 - clamp(Math.abs(fwd) / .028, 0, 1);
     this.w += F * (.007 + .015 * q); this.lastPush = t;
-    P.pop(seat, y, q > .8 ? 'perfect' : q > .45 ? 'nice' : 'late', t);
+    if (!quiet) P.pop(seat, y, q > .8 ? 'perfect' : q > .45 ? 'nice' : 'late', t);
   },
   drive(m, t) {
     if (m === this.rider) return this.ride(m, t);
-    if (this.on && m === H.holder) { this.pusher(m, t); return true; }
+    if (this.on && m === H.holder && !(m.pullUntil > t)) { this.pusher(m, t); return true; }
     return false;
   },
   ride(m, t) {
@@ -615,6 +748,10 @@ const SWING = {
     const u = H.u, F = this.F, A = Math.max(this.amp, .04);
     seek(h, this.sx - F * (Math.sin(A) * this.L + 13 * u), 1.2);   // stands where the seat comes back to; steps back as she goes higher
     if (Math.abs(h.vx) < .12 * H.dpr) h.dir = F;
+    if (this.auto > 0 && this.rider && this.rider.swingSt === 'on' && t - this.pushT > 500) {   // clicked her: he pushes, on time
+      const seat = this.sx + Math.sin(this.th) * this.L;
+      if (Math.abs(seat - (h.x + F * 13 * u)) < 6 * u && this.w * F > -.002) { this.push(t, true); this.auto--; this.last = t; }
+    }
     const k = (t - this.pushT) / 320;
     h.arms = k < 1 ? [.5 + 1.1 * Math.sin(k * Math.PI), .4 + Math.sin(k * Math.PI)] : [.5, .4];
   },
@@ -632,13 +769,14 @@ const SWING = {
       if (this.amp > 1.05 && !(this.wheeT > t)) { this.wheeT = t + 5000; P.pop(this.sx, this.top - 12 * H.u, 'wheee', t); }
       // left alone she hops off once it slows down, and the next one gets a turn
       if (this.on && t - Math.max(this.lastPush, this.since) > 9000 && this.amp < .2) { this.clear(); this.call(t); }
+      else if (!this.on && t - Math.max(this.lastPush, this.since) > 20000 && this.amp < .2) this.clear();
     }
     if (this.on && !this.rider) this.call(t);
     if (this.on && t - this.hintT > 250) { this.hintT = t; hint(); }
   },
   under(ctx) {   // chain and seat
     const u = H.u, { sx, top, L, th } = this, x = sx + Math.sin(th) * L, y = top + Math.cos(th) * L;
-    ctx.save(); ctx.strokeStyle = '#6a3540'; ctx.lineCap = 'round';
+    ctx.save(); ctx.strokeStyle = pal.play; ctx.lineCap = 'round';
     ctx.lineWidth = .9 * u; ctx.beginPath(); ctx.moveTo(sx, top); ctx.lineTo(x, y); ctx.stroke();
     const px = Math.cos(th) * 4.5 * u, py = -Math.sin(th) * 4.5 * u;
     ctx.lineWidth = 2.2 * u; ctx.beginPath(); ctx.moveTo(x - px, y - py); ctx.lineTo(x + px, y + py); ctx.stroke();
@@ -654,12 +792,12 @@ const KITE = {
   height() { return this.k ? Math.max(0, Math.round((H.ground - this.k.y) / H.dpr * .045)) : 0; },
   size() { return H.dpr * (H.narrow ? 1 : 1.3); },
   angle(k) { return clamp(k.vx / H.dpr * .1, -.6, .6) + this.wdir * .12; },
-  reset() { this.clear(); this.best = 0; this.hintT = 0; this.wdir = 1; this.touch = null; },
+  reset() { this.clear(); this.best = 0; this.hintT = 0; this.wdir = 1; this.touch = null; this.want = null; },
   clear() { const r = this.flyer; if (r) { r.kiteSt = null; if (r.st === 'kite') r.st = 'back'; } this.flyer = null; this.k = null; },
   layout() { this.Lmax = Math.min(H.ground - 60 * H.dpr, H.W * .55) * .9; },
   start() {
     if (this.flyer) { if (this.k && this.k.st === 'reel') this.k.st = 'fly'; return; }
-    const r = ['Romy', 'Maya', 'Gali'].map(n => H.park.find(m => m.name === n)).find(m => m && m !== SWING.rider); if (!r) return;
+    const r = this.want || ['Romy', 'Maya', 'Gali'].map(n => H.park.find(m => m.name === n)).find(m => m && m !== SWING.rider); this.want = null; if (!r) return;
     this.flyer = r; r.kiteSt = 'wait';
   },
   stop() { if (this.k) this.k.st = 'reel'; else this.clear(); },
@@ -729,16 +867,16 @@ const KITE = {
     const k = this.k, r = this.flyer; if (!k || !r || !r.hand) return;
     const dpr = H.dpr, [hx, hy] = r.hand, dist = Math.hypot(k.x - hx, k.y - hy), slack = Math.max(0, this.Lmax - dist);
     ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.strokeStyle = 'rgba(42,26,29,.5)'; ctx.lineWidth = .75 * dpr;   // the line, sagging when slack
+    ctx.strokeStyle = pal.line; ctx.lineWidth = .75 * dpr;   // the line, sagging when slack
     ctx.beginPath(); ctx.moveTo(hx, hy); ctx.quadraticCurveTo((hx + k.x) / 2, (hy + k.y) / 2 + slack * .35 + dist * .05, k.x, k.y); ctx.stroke();
-    ctx.strokeStyle = '#3a2128'; ctx.lineWidth = .9 * dpr;   // tail and bows
+    ctx.strokeStyle = pal.tail; ctx.lineWidth = .9 * dpr;   // tail and bows
     ctx.beginPath(); ctx.moveTo(k.tail[0][0], k.tail[0][1]); for (const p of k.tail) ctx.lineTo(p[0], p[1]); ctx.stroke();
-    ctx.fillStyle = '#6d2a8c';
+    ctx.fillStyle = pal.kite;
     for (let j = 2; j < k.tail.length; j += 2) { const [x, y] = k.tail[j], w = 2.4 * dpr, h = 1.4 * dpr; ctx.beginPath(); ctx.moveTo(x - w, y - h); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w, y - h); ctx.lineTo(x - w, y + h); ctx.closePath(); ctx.fill(); }
     const s = this.size(), a = this.angle(k) + (k.st === 'down' ? 1.4 * this.wdir : 0);
     ctx.translate(k.x, k.y); ctx.rotate(a);
     ctx.beginPath(); ctx.moveTo(0, -9 * s); ctx.lineTo(6.5 * s, -2 * s); ctx.lineTo(0, 11 * s); ctx.lineTo(-6.5 * s, -2 * s); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = 'rgba(249,238,228,.55)'; ctx.lineWidth = .7 * dpr;
+    ctx.strokeStyle = pal.spar; ctx.lineWidth = .7 * dpr;
     ctx.beginPath(); ctx.moveTo(0, -9 * s); ctx.lineTo(0, 11 * s); ctx.moveTo(-6.5 * s, -2 * s); ctx.lineTo(6.5 * s, -2 * s); ctx.stroke();
     ctx.restore();
   },
@@ -750,11 +888,29 @@ let hintBase = '';
 function hint() {
   const el = $('#flock .hint'); if (!el || !hintBase) return;
   const k = KITE.on, s = SWING.on;
-  const txt = !k && !s ? hintBase + (coarse ? ' Tap the swing to push it, or hold the grass to fly a kite.' : ' The arrow keys fly a kite; space pushes the swing.')
+  const txt = !k && !s ? hintBase + (coarse ? " The family's tappable too." : " The family's clickable too.")
     : k && s ? `kite: ${coarse ? 'drag' : 'arrows'}, ${KITE.height()} m up · swing: ${coarse ? 'tap it' : 'space'}, ${deg(SWING.amp)}°` + (coarse ? '' : ' · esc to stop')
     : (k ? KITE : SWING).status(coarse) + (coarse ? '' : ' · esc to stop');
   if (el.textContent !== txt) el.textContent = txt;
   el.classList.toggle('on', k || s);
+}
+// What each of them does when clicked.
+function poke(m, t) {
+  const dpr = H.dpr;
+  H.quiet = t + 1500;
+  if (m.dog) {   // Ginger barks (and anything flying low gets a fright)
+    m.barkT = t; P.pop(m.x + m.dir * 12 * m.s * m.h, H.ground + m.y - 34 * m.s * m.h, 'woof', t); H.scare(m.x, H.ground - 40 * dpr);
+  } else if (m === H.holder) {   // Noam pulls; Ginger digs in
+    const d = H.ginger; if (!d) return;
+    const side = Math.sign(m.x - d.x) || -d.dir || 1;
+    m.pullX = clamp(d.x + side * (H.leash + 34 * dpr), 24 * dpr, H.W - 24 * dpr); m.pullUntil = d.stub = t + 2600;
+  } else if (m.name === 'Romy') {   // Romy: the kite goes up, or comes down
+    if (KITE.on) P.stop(KITE);
+    else { if (SWING.rider === m) SWING.clear(); if (!KITE.flyer) KITE.want = m; P.start(KITE, t); }
+  } else if (m.kid) {   // the twins: to the swing; already there, and Noam comes over to push
+    if (SWING.rider === m) { P.start(SWING, t); SWING.auto = Math.min(8, (SWING.auto || 0) + 5); }
+    else SWING.take(m, t);
+  } else m.hopT = t;   // Danit jumps
 }
 function play() {
   // Only while the park is on screen, so the keys still scroll the page when it isn't.
@@ -774,14 +930,21 @@ function play() {
   });
   addEventListener('keyup', e => { const k = KEY[e.key]; if (k) P.keys[k] = false; });
   addEventListener('blur', () => { P.keys = {}; });
-  // Touch (or a mouse) on the grass: near the swing pushes it, anywhere else launches the kite and drags it about.
+  // Clicks (or taps) on the family do something; on the grass, near the swing pushes it, and while the kite is up
+  // pressing anywhere else on the grass drags it about.
   const at = e => { const r = H.cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * H.cv.width, (e.clientY - r.top) / r.height * H.cv.height]; };
   H.cv.addEventListener('pointerdown', e => {
-    const [x, y] = at(e), t = now(); if (y < H.ground - 110 * H.dpr) return;
+    const [x, y] = at(e), t = now(), m = H.who(x, y);
+    if (m) return poke(m, t);
+    if (y < H.ground - 110 * H.dpr) return;
     if (Math.abs(x - SWING.sx) < 50 * H.dpr) { P.start(SWING, t); SWING.push(t); return; }
-    P.start(KITE, t); KITE.touch = [x, y];
+    if (KITE.on) { KITE.touch = [x, y]; KITE.last = t; }
   });
-  H.cv.addEventListener('pointermove', e => { if (KITE.touch) { KITE.touch = at(e); KITE.last = now(); } });
+  H.cv.addEventListener('pointermove', e => {
+    const [x, y] = at(e);
+    if (KITE.touch) { KITE.touch = [x, y]; KITE.last = now(); }
+    else if (e.pointerType === 'mouse') H.cv.style.cursor = H.who(x, y) ? 'pointer' : '';
+  });
   const up = () => { KITE.touch = null; };
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
 }
@@ -793,6 +956,23 @@ function play() {
   $('[data-links="flock"]').innerHTML = LINKS.map(l => `<li><a ${ext(l)} title="${esc(l.desc)}"><span>${esc(l.name)}</span><span class="ar" aria-hidden="true">↗</span></a></li>`).join('');
   $('[data-work="flock"]').innerHTML = WORK.map(w => `<li><span class="y">${w.y}</span><b>${esc(w.co)}</b><span class="n">${role(w)}</span></li>`).join('');
   document.querySelectorAll('[data-ava]').forEach(img => { img.src = AVATAR; });
+  // The light/dark switch. Without a saved choice the page follows the system as it changes.
+  const dark = matchMedia('(prefers-color-scheme: dark)'), btn = $('#flock .theme');
+  const root = document.documentElement; let fading;
+  const setTheme = (t, save, fade) => {
+    root.dataset.theme = t;
+    if (save) try { localStorage.setItem('theme', t); } catch (e) {}
+    $('meta[name="theme-color"]').content = PAL[t].bg;
+    btn.setAttribute('aria-label', t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+    const to = t === 'dark' ? 1 : 0;
+    if (fade) {   // the sky fades in CSS, the text with .theming, the canvas in H.frame
+      Object.assign(LOOK, { from: LOOK.mix, to, t0: now() });
+      root.classList.add('theming'); clearTimeout(fading); fading = setTimeout(() => root.classList.remove('theming'), LOOK.dur + 100);
+    } else { LOOK.mix = LOOK.to = to; pal = PAL[t]; }
+  };
+  setTheme(root.dataset.theme === 'dark' ? 'dark' : 'light');
+  btn.addEventListener('click', e => { setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark', true, true); if (e.detail) btn.blur(); });   // (blur after a click, so space goes back to the swing)
+  dark.addEventListener('change', () => { let saved; try { saved = localStorage.getItem('theme'); } catch (e) {} if (!saved) setTheme(dark.matches ? 'dark' : 'light', false, true); });
   if (coarse) $('#flock .hint').textContent = 'Tap the sky to startle the flock.';
   hintBase = $('#flock .hint').textContent;
   H.init(); H.resize(); play(); hint();
