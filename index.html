@@ -75,6 +75,7 @@ a { color: inherit; }
 }
 
 @media (prefers-reduced-motion: reduce) { #flock .links a { transition: none; } }
+#flock .hint.on { color: var(--h-ink); }
 </style>
 </head>
 <body>
@@ -178,7 +179,7 @@ const H = {
     } else {
       for (let i = 0; i < this.n; i++) this.y[i] = Math.min(this.y[i], this.skyBottom);
     }
-    this.drawLand(); this.drawn = false;
+    P.layout(); this.drawLand(); this.drawn = false;
   },
   makePark() {
     const dpr = this.dpr, u = this.u = (this.narrow ? .72 : .85) * dpr;
@@ -206,6 +207,7 @@ const H = {
     this.ginger = this.dogs[0] || null;
     this.holder = this.ginger ? (this.park.find(m => m.name === this.ginger.leash) || this.park.find(m => !m.dog && !m.kid)) : null;
     if (this.holder) this.holder.holds = true;
+    P.repark();
   },
   drawLand() {
     const m = this.land, g = m.getContext('2d'), { W, H: Hh, dpr } = this;
@@ -242,6 +244,7 @@ const H = {
       g.beginPath(); g.moveTo(10, -hP); g.quadraticCurveTo(10 + len * .3, -hP * .12, 10 + len, -1.5); g.stroke();
       g.restore();
     }
+    P.draw('land', g);
   },
   ladder(sl, k) { return [sl.x + sl.dir * (-7 + 6.5 * k) * sl.u, this.ground - sl.hP * k * sl.u]; },
   chute(sl, k) {
@@ -290,12 +293,14 @@ const H = {
     if (!h) return m.x;
     m.brace = false; m.sniff = false;
     if (m.stub > t) { m.sniff = true; return m.x; }
-    if (g.v !== 0) return h.x - (g.dir || 1) * this.leash * .6;
+    // (while Noam is at the swing, Ginger follows him rather than the family)
+    if (SWING.on ? Math.abs(h.vx) > .12 * this.dpr : g.v !== 0) return h.x - (SWING.on ? h.dir : g.dir || 1) * this.leash * .6;
     if (t > m.next) { m.goal = (Math.random() - .5) * 1.7 * this.leash; m.next = t + 2000 + Math.random() * 3500; }
     const tx = h.x + m.goal; m.sniff = Math.abs(tx - m.x) < 6 * this.dpr; return tx;
   },
   walk(t) {
     const g = this.group, dpr = this.dpr;
+    P.tick(t);
     // Mostly hang around near the playground; now and then stroll a short way.
     if (g.v !== 0 && (g.v > 0 ? g.x >= g.goal : g.x <= g.goal)) { g.v = 0; g.next = t + 5000 + Math.random() * 7000; }
     if (t > g.next) {
@@ -305,14 +310,15 @@ const H = {
         g.goal = clamp(g.first ? g.x - 150 * dpr : this.home + (Math.random() - .6) * 240 * dpr, 60 * dpr, this.W - 60 * dpr);
         if (Math.abs(g.goal - g.x) < 40 * dpr) g.goal = clamp(g.x + (g.x > this.home ? -1 : 1) * 90 * dpr, 60 * dpr, this.W - 60 * dpr);
         g.dir = g.goal > g.x ? 1 : -1; g.v = (.2 + Math.random() * .1) * dpr * g.dir; g.next = t + 15000;
-        if (this.ginger && (g.first || Math.random() < .85)) this.ginger.stub = t + 2600 + Math.random() * 1800;
+        if (this.ginger && !SWING.on && (g.first || Math.random() < .85)) this.ginger.stub = t + 2600 + Math.random() * 1800;
         g.first = false;
       }
     }
     g.x += g.v;
     const playing = this.park.some(m => m.kid && m.st !== 'fam');
     for (const m of this.park) {
-      m.pose = 'walk';
+      m.pose = 'walk'; m.arms = m.legs = m.lean = null;
+      if (P.drive(m, t)) { m.ph += Math.abs(m.vx) / ((m.dog ? 5 : 6) * m.s * m.h); continue; }   // a game has them
       if (m.kid && this.play(m, t)) continue;
       const tx = clamp(m.dog ? this.dogTarget(m, t) : m.kid ? this.kidTarget(m, t) : g.x + m.off * (g.dir || 1), 24 * dpr, this.W - 24 * dpr);
       const dx = tx - m.x, want = clamp(dx * .025, -1, 1) * m.max;
@@ -342,11 +348,13 @@ const H = {
     const walk = m.pose === 'climb' ? 1 : Math.min(1, sp / .12), runK = clamp((sp - .7) / .4, 0, 1);
     const a = Math.sin(m.ph) * walk * (m.pose === 'climb' ? .55 : .42 + .3 * runK), rest = (1 - walk) * .1;
     const L = kid ? 17 : 21, T = kid ? 13 : 16, hr = kid ? 5.4 : 4.6, hipY = -L, shY = hipY - T, headY = shY - hr - .8;
-    const bob = m.pose === 'walk' ? Math.abs(Math.cos(m.ph)) * walk * 1.1 * kk : 0, lean = m.pulling ? .2 : 0;
+    const bob = m.pose === 'walk' ? Math.abs(Math.cos(m.ph)) * walk * 1.1 * kk : 0, lean = m.lean != null ? m.lean : m.pulling ? .2 : 0;
     let legs = [a + rest, -a - rest], arms = [-a * .9 - rest * 1.4, a * .9 + rest * 1.4];
     if (m.pose === 'sit') { legs = [1.4, 1.3]; arms = [2.5, 2.75]; }
     if (m.pose === 'climb') { arms = [2.85 + Math.sin(m.ph) * .25, 2.85 - Math.sin(m.ph) * .25]; }
     if (m.pulling) arms[0] = -1.2;
+    if (m.legs) legs = m.legs;   // the games pose limbs directly
+    if (m.arms) arms = m.arms.slice();
     const baseY = this.ground + m.y - bob;
     ctx.save();
     ctx.translate(m.x, baseY); ctx.scale(m.dir * kk, kk); ctx.rotate(lean);
@@ -367,7 +375,7 @@ const H = {
     else if (m.hair === 'pigtails') { ctx.beginPath(); ctx.arc(-hr + .2, headY - 1 + sway * .6, 2.1, 0, 6.283); ctx.arc(hr * .2, headY - hr - .3, 1.9, 0, 6.283); ctx.fill(); }
     else { ctx.beginPath(); ctx.ellipse(0, headY - 1, hr * 1.04, hr * .85, 0, Math.PI, 2 * Math.PI); ctx.fill(); }
     ctx.restore();
-    if (m.holds) {   // where the leash starts, in page coordinates
+    {   // the front hand in page coordinates: where the leash (or a kite line) starts
       const hx = .6 + Math.sin(arms[0]) * T * .98, hy = shY + 2 + Math.cos(arms[0]) * T * .98, c = Math.cos(lean), s = Math.sin(lean);
       m.hand = [m.x + m.dir * kk * (hx * c - hy * s), baseY + kk * (hx * s + hy * c)];
     }
@@ -464,6 +472,7 @@ const H = {
       if (k) { fx += (cx / k - x[i]) * .0012 + (avx / k - vx[i]) * .07 + sx * .2 * dpr; fy += (cy / k - y[i]) * .0012 + (avy / k - vy[i]) * .07 + sy * .2 * dpr; }
       if (hawk) { const dx = x[i] - this.p.x, dy = y[i] - this.p.y, d = Math.hypot(dx, dy) + .01; if (d < HR) { const f = (1 - d / HR) * .9 * dpr; fx += dx / d * f; fy += dy / d * f; } }
       for (const g of this.dogs) { const dx = x[i] - g.x, dy = y[i] - (this.ground + g.y - 16 * dpr), d = Math.hypot(dx, dy) + .01; if (d < DR) { const f = (1 - d / DR) * .5 * dpr; fx += dx / d * f; fy += dy / d * f; } }
+      for (const r of P.rep) { const dx = x[i] - r.x, dy = y[i] - r.y, d = Math.hypot(dx, dy) + .01; if (d < r.r) { const f = (1 - d / r.r) * r.f * dpr; fx += dx / d * f; fy += dy / d * f; } }
       if (y[i] < 24 * dpr) fy += .14 * dpr; if (y[i] > this.skyBottom) fy -= .14 * dpr;
       if (x[i] < 24 * dpr) fx += .14 * dpr; if (x[i] > W - 24 * dpr) fx -= .14 * dpr;
       vx[i] += fx; vy[i] += fy;
@@ -473,19 +482,309 @@ const H = {
     this.walk(t);
     ctx.clearRect(0, 0, W, Hh);
     ctx.drawImage(this.land, 0, 0);
+    P.draw('under', ctx, t);
     ctx.globalAlpha = .82;
     for (const m of [...this.park].sort((a, b) => b.h - a.h)) m.dog ? this.drawDog(m, t) : this.drawPerson(m);
     this.drawLeash();
     ctx.globalAlpha = 1;
+    P.draw('over', ctx, t);
     if (this.p.in && t - this.p.last < 2500 && this.p.y > this.ground - 70 * dpr) {
       let best = null, bd = 34 * dpr;
       for (const m of this.park) { const d = Math.abs(m.x - this.p.x); if (d < bd) { bd = d; best = m; } }
       if (best) this.label(best);
     }
     this.drawBirds();
+    P.drawFx(ctx, t);
     this.drawn = true;
   },
 };
+
+/* ─────────────────────────── Play ─────────────────────────── */
+// Two small games for the family below, both optional and both quiet until asked for. The arrow keys fly a kite
+// for Romy (the flock gives it a wide berth); space has Noam push whoever is on the swing. They can run together.
+// Esc, or leaving one alone for a while, hands everyone back to the scene. On a phone: tap the swing, hold the grass.
+const KEY = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', ' ': 'space', Spacebar: 'space', Escape: 'esc' };
+const now = () => performance.now();
+const deg = a => Math.round(a * 57.3);
+const coarse = matchMedia('(pointer: coarse)').matches;
+const sliding = m => m.st === 'climb' || m.st === 'top' || m.st === 'slide' || m.st === 'off';
+// Walk a park member toward x the way the scene walks everyone. Returns how far there is left to go.
+function seek(m, tx, max) {
+  const dpr = H.dpr, dx = tx - m.x, want = clamp(dx * .03, -1, 1) * max * dpr;
+  m.vx += (want - m.vx) * .09; m.x += m.vx; m.y = 0;
+  if (Math.abs(m.vx) > .06 * dpr) m.dir = m.vx > 0 ? 1 : -1;
+  return Math.abs(dx);
+}
+
+const P = {
+  keys: {}, fx: [], rep: [], acc: 0, lt: 0, games: [],
+  layout() { if (H.slides) for (const g of this.games) g.layout(); },
+  repark() { this.keys = {}; for (const g of this.games) { g.on = false; g.reset(); } hint(); },   // the park was rebuilt (a resize)
+  start(g, t) { if (!g.on) { g.on = true; g.start(t); } g.last = t; hint(); },
+  stop(g) { if (g.on) { g.on = false; g.stop(); hint(); } },
+  drive(m, t) { for (const g of this.games) if (g.drive(m, t)) return true; return false; },
+  tick(t) {
+    // The swing and the kite step at 60 a second whatever the screen's refresh rate, so the timing feels the same everywhere.
+    this.acc += clamp(t - (this.lt || t), 0, 100); this.lt = t;
+    const n = Math.min(4, Math.round(this.acc / 16.667)); this.acc = n === 4 ? 0 : this.acc - n * 16.667;
+    this.rep.length = 0;
+    for (const g of this.games) { if (g.on && t - g.last > 40000) this.stop(g); g.tick(t, n); }
+  },
+  draw(layer, ctx, t) { for (const g of this.games) if (g[layer]) g[layer](ctx, t); },
+  pop(x, y, txt, t) {   // a word that floats up and fades, stacked above any still close by
+    for (const f of this.fx) if (t - f.t0 < 700 && Math.abs(f.x - x) < 50 * H.dpr && Math.abs(f.y - y) < 12 * H.dpr) y = f.y - 13 * H.dpr;
+    this.fx.push({ x, y, txt, t0: t });
+  },
+  drawFx(ctx, t) {
+    if (!this.fx.length) return;
+    this.fx = this.fx.filter(f => t - f.t0 < 1400);
+    const dpr = H.dpr;
+    ctx.font = `500 ${11 * dpr}px "DM Mono", ui-monospace, monospace`; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(249,238,228,.85)'; ctx.lineWidth = 3 * dpr; ctx.fillStyle = '#2a1a1d';
+    for (const f of this.fx) {
+      const k = Math.max(0, t - f.t0) / 1400, y = f.y - k * 18 * dpr;
+      ctx.globalAlpha = clamp((1 - k) * 2.5, 0, 1);
+      ctx.strokeText(f.txt, f.x, y); ctx.fillText(f.txt, f.x, y);
+    }
+    ctx.globalAlpha = 1; ctx.textAlign = 'start';
+  },
+};
+
+/* The swing: one button. The girls take turns on a swing beside the slides and Noam pushes. Push just as the seat
+   comes back to him and she goes higher; push into her as she's still coming back and it's an "oof". */
+const SWING = {
+  on: false, last: 0, rider: null,
+  status(c) { return `${c ? 'tap the swing' : 'space'} to push as the seat comes back · ${deg(this.amp)}°` + (this.best > .2 ? ` (best ${deg(this.best)}°)` : ''); },
+  reset() { this.clear(); this.th = 0; this.w = 0; this.amp = 0; this.best = 0; this.turn = 0; this.pushT = -1e9; this.lastPush = 0; this.since = 0; this.hintT = 0; this.wheeT = 0; },
+  clear() { const r = this.rider; if (r) { r.swingSt = null; if (r.st === 'swing') r.st = 'back'; } this.rider = null; },
+  layout() {
+    const u = H.u, dpr = H.dpr;
+    let x = H.slides[1].x + 48 * u, F = -1;   // right of the slides: she faces them, Noam pushes from the right
+    if (x + 62 * u > H.W - 24 * dpr) { x = H.slides[0].x - 50 * u; F = 1; }   // no room (phones): left of them instead
+    this.sx = x; this.F = F; this.top = H.ground - 52 * u; this.L = 38 * u;
+  },
+  land(g) {   // the frame, side on: an A with the top bar end-on
+    const u = H.u, { sx, top } = this, gr = H.ground;
+    g.save(); g.strokeStyle = g.fillStyle = '#6a3540'; g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = 1.7 * u;
+    g.beginPath(); g.moveTo(sx - 21 * u, gr); g.lineTo(sx, top); g.lineTo(sx + 21 * u, gr); g.stroke();
+    g.beginPath(); g.arc(sx, top, 2.2 * u, 0, 6.283); g.fill();
+    g.restore();
+  },
+  start(t) { this.call(t); },
+  stop() { this.clear(); },
+  call(t) {   // the next girl in line comes over (not whoever is flying the kite)
+    const kids = ['Gali', 'Maya', 'Romy'].map(n => H.park.find(m => m.name === n)).filter(m => m && m !== KITE.flyer);
+    if (!kids.length) return;
+    const r = kids[this.turn++ % kids.length]; r.swingSt = 'wait'; this.rider = r; this.since = t;
+  },
+  press(k, t) { if (k === 'space') this.push(t); },
+  push(t) {
+    const h = H.holder, u = H.u, F = this.F, r = this.rider;
+    this.pushT = t;
+    if (!r || r.swingSt !== 'on') return;
+    const seat = this.sx + Math.sin(this.th) * this.L, hands = h.x + F * 13 * u, y = H.ground - 64 * u;
+    if (Math.abs(seat - hands) > 9 * u) { P.pop(hands, y, '·', t); return; }                          // thin air
+    const fwd = this.w * F;
+    if (fwd < -.008) { this.w *= .4; this.lastPush = t; P.pop(seat, y, 'oof', t); return; }           // into her as she came back
+    const q = 1 - clamp(Math.abs(fwd) / .028, 0, 1);
+    this.w += F * (.007 + .015 * q); this.lastPush = t;
+    P.pop(seat, y, q > .8 ? 'perfect' : q > .45 ? 'nice' : 'late', t);
+  },
+  drive(m, t) {
+    if (m === this.rider) return this.ride(m, t);
+    if (this.on && m === H.holder) { this.pusher(m, t); return true; }
+    return false;
+  },
+  ride(m, t) {
+    const dpr = H.dpr;
+    if (m.swingSt === 'wait') { if (sliding(m)) return false; m.swingSt = 'walk'; m.st = 'swing'; }   // finishes her slide first
+    if (m.swingSt === 'walk') {
+      if (seek(m, this.sx + Math.sin(this.th) * this.L, 1.3) < 3 * dpr && this.amp < .15) { m.swingSt = 'on'; this.since = t; }
+      return true;
+    }
+    if (m.swingSt !== 'on') return false;
+    // sits on the seat and swings with it: hips on the seat, body along the chain
+    const th = this.th, hip = 17 * m.s * m.h, r = this.L - 1.5 * H.u;
+    m.x = this.sx + Math.sin(th) * (r + hip); m.y = this.top + Math.cos(th) * (r + hip) - H.ground; m.vx = 0; m.dir = this.F;
+    m.pose = 'sit'; m.lean = -th * m.dir;
+    const p = clamp(this.w * this.F * 45, -1, 1);   // pumps: legs out going forward, tucked coming back
+    m.legs = [1.15 + .55 * p, 1.05 + .55 * p]; m.arms = [2.95, 3.08];
+    return true;
+  },
+  pusher(h, t) {
+    const u = H.u, F = this.F, A = Math.max(this.amp, .04);
+    seek(h, this.sx - F * (Math.sin(A) * this.L + 13 * u), 1.2);   // stands where the seat comes back to; steps back as she goes higher
+    if (Math.abs(h.vx) < .12 * H.dpr) h.dir = F;
+    const k = (t - this.pushT) / 320;
+    h.arms = k < 1 ? [.5 + 1.1 * Math.sin(k * Math.PI), .4 + Math.sin(k * Math.PI)] : [.5, .4];
+  },
+  tick(t, n) {
+    const W0 = .00225, riding = this.rider && this.rider.swingSt === 'on';
+    for (let i = 0; i < n; i++) {
+      this.w += -W0 * Math.sin(this.th) + (this.rider ? 0 : Math.sin(t * .0011) * .00001);   // an empty swing stirs in the breeze
+      this.w *= riding ? .9994 : .996;
+      this.th += this.w;
+      this.amp = Math.acos(clamp(1 - (.5 * this.w * this.w + W0 * (1 - Math.cos(this.th))) / W0, -1, 1));
+      if (this.amp > 1.25) this.w *= .99;   // the chains would go slack up there
+    }
+    if (riding) {
+      this.best = Math.max(this.best, this.amp);
+      if (this.amp > 1.05 && !(this.wheeT > t)) { this.wheeT = t + 5000; P.pop(this.sx, this.top - 12 * H.u, 'wheee', t); }
+      // left alone she hops off once it slows down, and the next one gets a turn
+      if (this.on && t - Math.max(this.lastPush, this.since) > 9000 && this.amp < .2) { this.clear(); this.call(t); }
+    }
+    if (this.on && !this.rider) this.call(t);
+    if (this.on && t - this.hintT > 250) { this.hintT = t; hint(); }
+  },
+  under(ctx) {   // chain and seat
+    const u = H.u, { sx, top, L, th } = this, x = sx + Math.sin(th) * L, y = top + Math.cos(th) * L;
+    ctx.save(); ctx.strokeStyle = '#6a3540'; ctx.lineCap = 'round';
+    ctx.lineWidth = .9 * u; ctx.beginPath(); ctx.moveTo(sx, top); ctx.lineTo(x, y); ctx.stroke();
+    const px = Math.cos(th) * 4.5 * u, py = -Math.sin(th) * 4.5 * u;
+    ctx.lineWidth = 2.2 * u; ctx.beginPath(); ctx.moveTo(x - px, y - py); ctx.lineTo(x + px, y + py); ctx.stroke();
+    ctx.restore();
+  },
+};
+
+/* The kite: Romy (or whichever girl isn't on the swing) flies it. The arrows steer, the wind holds it up,
+   and the flock treats it like a hawk. More toy than game; the height is there for anyone who wants a number. */
+const KITE = {
+  on: false, last: 0, flyer: null, k: null,
+  status(c) { return (c ? 'drag to steer the kite' : '↑ climb · ← → steer · ↓ dive') + ` · ${this.height()} m up` + (this.best > 2 ? ` (best ${this.best} m)` : ''); },
+  height() { return this.k ? Math.max(0, Math.round((H.ground - this.k.y) / H.dpr * .045)) : 0; },
+  size() { return H.dpr * (H.narrow ? 1 : 1.3); },
+  angle(k) { return clamp(k.vx / H.dpr * .1, -.6, .6) + this.wdir * .12; },
+  reset() { this.clear(); this.best = 0; this.hintT = 0; this.wdir = 1; this.touch = null; },
+  clear() { const r = this.flyer; if (r) { r.kiteSt = null; if (r.st === 'kite') r.st = 'back'; } this.flyer = null; this.k = null; },
+  layout() { this.Lmax = Math.min(H.ground - 60 * H.dpr, H.W * .55) * .9; },
+  start() {
+    if (this.flyer) { if (this.k && this.k.st === 'reel') this.k.st = 'fly'; return; }
+    const r = ['Romy', 'Maya', 'Gali'].map(n => H.park.find(m => m.name === n)).find(m => m && m !== SWING.rider); if (!r) return;
+    this.flyer = r; r.kiteSt = 'wait';
+  },
+  stop() { if (this.k) this.k.st = 'reel'; else this.clear(); },
+  drive(m) {
+    if (m !== this.flyer) return false;
+    const dpr = H.dpr, u = H.u;
+    if (m.kiteSt === 'wait') {   // finishes her slide, then goes to open grass on the far side of the family from the playground
+      if (sliding(m)) return false;
+      let spot = Math.max(30 * dpr, H.home - 100 * dpr);
+      if (Math.abs(spot - SWING.sx) < 70 * u) spot = SWING.sx - SWING.F * 70 * u;
+      this.spot = clamp(spot, 30 * dpr, H.W - 30 * dpr);
+      // the wind carries it toward open sky: away from the text on a wide screen, toward the middle on a phone
+      this.wdir = H.narrow ? (this.spot < H.W / 2 ? 1 : -1) : (this.spot < H.W * .8 ? 1 : -1);
+      m.kiteSt = 'walk'; m.st = 'kite';
+    }
+    if (m.kiteSt === 'walk') { if (seek(m, this.spot, 1.3) < 3 * dpr) m.kiteSt = 'fly'; return true; }
+    if (m.kiteSt !== 'fly') return false;
+    seek(m, this.spot, .6);
+    const k = this.k;
+    if (k) {   // faces the kite and holds the line up toward it
+      m.dir = k.x > m.x ? 1 : -1;
+      m.arms = [clamp(Math.atan2((k.x - m.x) * m.dir, k.y - (H.ground - 32 * m.s * m.h)), 1.7, 3.05), 1.3];
+    }
+    return true;
+  },
+  tick(t, n) {
+    const r = this.flyer, dpr = H.dpr; if (!r || !r.hand) return;
+    const hand = r.hand; let k = this.k;
+    if (!k) {
+      if (!(this.on && r.kiteSt === 'fly')) return;
+      k = this.k = { x: hand[0], y: hand[1], vx: this.wdir * 1.5 * dpr, vy: -3.5 * dpr, st: 'fly', tail: Array.from({ length: 9 }, () => [hand[0], hand[1], hand[0], hand[1]]) };
+    }
+    const gust = .55 + .3 * Math.sin(t * .00037) + .2 * Math.sin(t * .00121 + 2) + .1 * Math.sin(t * .0041 + 1), L = this.Lmax;
+    for (let i = 0; i < n; i++) {
+      const dx = k.x - hand[0], dy = k.y - hand[1], dist = Math.hypot(dx, dy) + .01;
+      if (k.st === 'fly') {
+        const K = P.keys; let ix = (K.right ? 1 : 0) - (K.left ? 1 : 0), iy = (K.down ? 1 : 0) - (K.up ? 1 : 0);
+        if (this.touch) { const tx = this.touch[0] - k.x, ty = this.touch[1] - k.y, tl = Math.hypot(tx, ty) + .01, s = Math.min(1, tl / (60 * dpr)); ix = tx / tl * s; iy = ty / tl * s; }
+        // where the wind holds it: downwind and up, sinking a little in the lulls
+        const phi = this.wdir * (.28 + .38 * (1 - gust)), ex = hand[0] + Math.sin(phi) * L * .9, ey = hand[1] - Math.cos(phi) * L * .9;
+        k.vx += (ex - k.x) * .0008 + ix * .13 * dpr; k.vy += (ey - k.y) * .0008 + iy * .13 * dpr + .01 * dpr;
+        k.vx *= .97; k.vy *= .97; k.x += k.vx; k.y += k.vy;
+        if (dist > L) { const nx = dx / dist, ny = dy / dist, vr = k.vx * nx + k.vy * ny; k.x = hand[0] + nx * L; k.y = hand[1] + ny * L; if (vr > 0) { k.vx -= vr * nx; k.vy -= vr * ny; } }
+        k.x = clamp(k.x, 12 * dpr, H.W - 12 * dpr); if (k.y < 12 * dpr) { k.y = 12 * dpr; k.vy = Math.max(0, k.vy); }
+        if (k.y > H.ground - 6 * dpr) { k.st = 'down'; k.t0 = t; k.vx = k.vy = 0; k.y = H.ground - 4 * dpr; P.pop(k.x, H.ground - 26 * dpr, 'oops', t); }
+      } else if (k.st === 'down') {   // crashed: lies there a moment, then she reels it in
+        if (t - k.t0 > 1400) k.st = 'reel';
+      } else if (k.st === 'reel') {
+        k.x += (hand[0] - k.x) * .07; k.y += (hand[1] - k.y) * .07;
+        if (dist < 6 * dpr) {
+          if (this.on) { k.st = 'fly'; k.vx = this.wdir * 1.5 * dpr; k.vy = -3.5 * dpr; }
+          else { this.clear(); return; }
+        }
+      }
+      // the tail: a short rope that trails in the wind
+      const s = this.size(), a = this.angle(k) + (k.st === 'down' ? 1.4 * this.wdir : 0), tl = k.tail, seg = 4 * dpr;
+      tl[0][0] = k.x - 11 * s * Math.sin(a); tl[0][1] = k.y + 11 * s * Math.cos(a);
+      for (let j = 1; j < tl.length; j++) { const p = tl[j], vx = (p[0] - p[2]) * .95, vy = (p[1] - p[3]) * .95; p[2] = p[0]; p[3] = p[1]; p[0] += vx + this.wdir * gust * .25 * dpr; p[1] += vy + .12 * dpr; }
+      for (let it = 0; it < 3; it++) for (let j = 1; j < tl.length; j++) { const p = tl[j], q = tl[j - 1], ex = p[0] - q[0], ey = p[1] - q[1], dd = Math.hypot(ex, ey) + .001, f = (dd - seg) / dd; p[0] -= ex * f; p[1] -= ey * f; }
+    }
+    if (k.st === 'fly') {
+      P.rep.push({ x: k.x, y: k.y, r: 120 * dpr, f: .75 });   // the flock gives it a wide berth
+      if (this.on) { this.best = Math.max(this.best, this.height()); if (t - this.hintT > 300) { this.hintT = t; hint(); } }
+    }
+  },
+  over(ctx) {
+    const k = this.k, r = this.flyer; if (!k || !r || !r.hand) return;
+    const dpr = H.dpr, [hx, hy] = r.hand, dist = Math.hypot(k.x - hx, k.y - hy), slack = Math.max(0, this.Lmax - dist);
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(42,26,29,.5)'; ctx.lineWidth = .75 * dpr;   // the line, sagging when slack
+    ctx.beginPath(); ctx.moveTo(hx, hy); ctx.quadraticCurveTo((hx + k.x) / 2, (hy + k.y) / 2 + slack * .35 + dist * .05, k.x, k.y); ctx.stroke();
+    ctx.strokeStyle = '#3a2128'; ctx.lineWidth = .9 * dpr;   // tail and bows
+    ctx.beginPath(); ctx.moveTo(k.tail[0][0], k.tail[0][1]); for (const p of k.tail) ctx.lineTo(p[0], p[1]); ctx.stroke();
+    ctx.fillStyle = '#6d2a8c';
+    for (let j = 2; j < k.tail.length; j += 2) { const [x, y] = k.tail[j], w = 2.4 * dpr, h = 1.4 * dpr; ctx.beginPath(); ctx.moveTo(x - w, y - h); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w, y - h); ctx.lineTo(x - w, y + h); ctx.closePath(); ctx.fill(); }
+    const s = this.size(), a = this.angle(k) + (k.st === 'down' ? 1.4 * this.wdir : 0);
+    ctx.translate(k.x, k.y); ctx.rotate(a);
+    ctx.beginPath(); ctx.moveTo(0, -9 * s); ctx.lineTo(6.5 * s, -2 * s); ctx.lineTo(0, 11 * s); ctx.lineTo(-6.5 * s, -2 * s); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(249,238,228,.55)'; ctx.lineWidth = .7 * dpr;
+    ctx.beginPath(); ctx.moveTo(0, -9 * s); ctx.lineTo(0, 11 * s); ctx.moveTo(-6.5 * s, -2 * s); ctx.lineTo(6.5 * s, -2 * s); ctx.stroke();
+    ctx.restore();
+  },
+};
+P.games = [SWING, KITE];
+
+// The hint line under the lists: a quiet invitation while idle, the controls and the numbers while playing.
+let hintBase = '';
+function hint() {
+  const el = $('#flock .hint'); if (!el || !hintBase) return;
+  const k = KITE.on, s = SWING.on;
+  const txt = !k && !s ? hintBase + (coarse ? ' Tap the swing to push it, or hold the grass to fly a kite.' : ' The arrow keys fly a kite; space pushes the swing.')
+    : k && s ? `kite: ${coarse ? 'drag' : 'arrows'}, ${KITE.height()} m up · swing: ${coarse ? 'tap it' : 'space'}, ${deg(SWING.amp)}°` + (coarse ? '' : ' · esc to stop')
+    : (k ? KITE : SWING).status(coarse) + (coarse ? '' : ' · esc to stop');
+  if (el.textContent !== txt) el.textContent = txt;
+  el.classList.toggle('on', k || s);
+}
+function play() {
+  // Only while the park is on screen, so the keys still scroll the page when it isn't.
+  const parkInView = () => H.cv.getBoundingClientRect().top + H.ground / H.dpr < innerHeight;
+  const scrolls = () => document.documentElement.scrollHeight > innerHeight + 2;
+  addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const el = e.target; if (el && el.closest && el.closest('a, button, input, textarea, select')) return;
+    const k = KEY[e.key]; if (!k || !H.n) return;
+    const t = now();
+    if (k === 'esc') { if (KITE.on || SWING.on) { P.stop(KITE); P.stop(SWING); e.preventDefault(); } return; }
+    const g = k === 'space' ? SWING : KITE;
+    // ↑ and ↓ only start the kite on a page that doesn't scroll (← → always can); once it's up they steer it.
+    if (!g.on && (!parkInView() || k === 'down' || (k === 'up' && scrolls()))) return;
+    e.preventDefault(); P.start(g, t);
+    if (!P.keys[k]) { P.keys[k] = true; if (g.press) g.press(k, t); }
+  });
+  addEventListener('keyup', e => { const k = KEY[e.key]; if (k) P.keys[k] = false; });
+  addEventListener('blur', () => { P.keys = {}; });
+  // Touch (or a mouse) on the grass: near the swing pushes it, anywhere else launches the kite and drags it about.
+  const at = e => { const r = H.cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * H.cv.width, (e.clientY - r.top) / r.height * H.cv.height]; };
+  H.cv.addEventListener('pointerdown', e => {
+    const [x, y] = at(e), t = now(); if (y < H.ground - 110 * H.dpr) return;
+    if (Math.abs(x - SWING.sx) < 50 * H.dpr) { P.start(SWING, t); SWING.push(t); return; }
+    P.start(KITE, t); KITE.touch = [x, y];
+  });
+  H.cv.addEventListener('pointermove', e => { if (KITE.touch) { KITE.touch = at(e); KITE.last = now(); } });
+  const up = () => { KITE.touch = null; };
+  addEventListener('pointerup', up); addEventListener('pointercancel', up);
+}
 
 /* ─────────────────────────── Render ─────────────────────────── */
 (() => {
@@ -494,8 +793,9 @@ const H = {
   $('[data-links="flock"]').innerHTML = LINKS.map(l => `<li><a ${ext(l)} title="${esc(l.desc)}"><span>${esc(l.name)}</span><span class="ar" aria-hidden="true">↗</span></a></li>`).join('');
   $('[data-work="flock"]').innerHTML = WORK.map(w => `<li><span class="y">${w.y}</span><b>${esc(w.co)}</b><span class="n">${role(w)}</span></li>`).join('');
   document.querySelectorAll('[data-ava]').forEach(img => { img.src = AVATAR; });
-  if (matchMedia('(pointer: coarse)').matches) $('#flock .hint').textContent = 'Tap the sky to startle the flock.';
-  H.init(); H.resize();
+  if (coarse) $('#flock .hint').textContent = 'Tap the sky to startle the flock.';
+  hintBase = $('#flock .hint').textContent;
+  H.init(); H.resize(); play(); hint();
   const loop = t => { H.frame(t); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
   let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => H.resize(), 80); });
