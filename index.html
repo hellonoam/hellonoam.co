@@ -179,6 +179,19 @@ const PARK = [
   { name: 'Gali',   kind: 'kid',   h: .56, hair: 'pigtails' },
   { name: 'Ginger', kind: 'dog',   h: .78, leash: 'Noam' },
 ];
+// Now and then the flock draws one of these, in turn: Perplexity, then the logos of the places in WORK. Clicking the avatar skips to the next.
+// SVG path data, with box the drawing's bounds [x0, y0, x1, y1]. Instacart, Lyft and Perplexity are from simple-icons (CC0); Monocle's
+// owl is from its site; Cambridge is the shield from the university's logo, lions and ermine left out (too fine for birds).
+// Hitch's logo couldn't be found, so for now its name is spelled out (text). birds: the flock it needs to read, so phones, with
+// about a hundred birds, only get the carrot and the shield.
+const LOGOS = [
+  { id: 'perplexity', box: [1.6, 0, 22.4, 24], d: 'M22.3977 7.0896h-2.3106V.0676l-7.5094 6.3542V.1577h-1.1554v6.1966L4.4904 0v7.0896H1.6023v10.3976h2.8882V24l6.932-6.3591v6.2005h1.1554v-6.0469l6.9318 6.1807v-6.4879h2.8882V7.0896zm-3.4657-4.531v4.531h-5.355l5.355-4.531zm-13.2862.0676 4.8691 4.4634H5.6458V2.6262zM2.7576 16.332V8.245h7.8476l-6.1149 6.1147v1.9723H2.7576zm2.8882 5.0404v-3.8852h.0001v-2.6488l5.7763-5.7764v7.0111l-5.7764 5.2993zm12.7086.0248-5.7766-5.1509V9.0618l5.7766 5.7766v6.5588zm2.8882-5.0652h-1.733v-1.9723L13.3948 8.245h7.8478v8.087z', birds: 250 },
+  { id: 'monocle',    box: [0, 1.75, 90.07, 96.73], d: 'M45.04 1.75C20.2 1.75 0 21.96 0 46.79C0 71.12 16.81 89.28 41.84 91.97L51.22 92.93L44.9 87.25C44.72 87.09 26.47 70.66 29.09 50.01C29.56 46.32 30.31 43.05 31.3 40.23C32.54 43.01 32.78 46.54 32.74 48.53C32.7 49.07 32.7 49.41 32.7 49.49L37.69 49.68C37.7 49.61 37.72 49.3 37.73 48.81C37.89 46.73 38.8 40.62 44.04 39.12C45.91 38.59 47.68 38.33 49.4 38.08C52.45 37.64 55.41 37.2 58.48 35.41C60.5 38 61.97 41.16 62.46 44.75C63.88 55.15 64.29 73.5 64.29 73.6C64.29 73.87 64.26 79.39 66.92 88C62.89 86.28 57.46 83.77 54.53 81.6C46.83 75.9 41.12 67.13 41.54 61.63C41.7 59.51 42.75 57.97 44.76 56.9C46.2 56.14 47.58 55.97 48.96 56.4C52.06 57.36 54.61 61.1 55.32 62.46L59.75 60.15C59.61 59.88 56.18 53.42 50.45 51.63C47.76 50.79 45.06 51.08 42.41 52.49C38.87 54.37 36.84 57.4 36.55 61.26C36.1 67.31 40.6 77.51 51.55 85.62C57.12 89.74 69.69 94.53 70.22 94.73L75.48 96.73L73.43 91.49C69.28 80.88 69.28 73.73 69.28 73.58C69.26 72.82 68.87 54.76 67.4 44.07C66.81 39.79 64.98 35.76 62.36 32.39C63.81 30.97 65.29 29.17 66.84 26.84L62.68 24.07C61.35 26.08 60.11 27.6 58.92 28.77C54.9 25.25 49.91 23.03 44.83 23C44.8 23 44.77 23 44.74 23C41.45 23 35.42 24.02 30.61 30.56C29.57 28.07 29.78 25.87 29.8 25.74L24.84 25.15C24.81 25.41 24.21 30.74 27.74 35.57C26.15 39.11 24.86 43.62 24.13 49.38C22.06 65.69 31.08 79.24 36.93 86.12C17.61 81.86 5 66.63 5 46.79C5 24.71 22.96 6.75 45.04 6.75C67.12 6.75 85.08 24.71 85.08 46.79C85.08 55.43 81.56 65.02 75.66 72.43L79.57 75.54C86.25 67.15 90.07 56.67 90.07 46.79C90.08 21.96 69.87 1.75 45.04 1.75ZM44.74 28C44.76 28 44.79 28 44.81 28C48.1 28.02 51.66 29.35 54.74 31.7C52.83 32.54 50.89 32.82 48.68 33.14C46.89 33.4 44.86 33.69 42.66 34.32C39.67 35.18 37.58 36.86 36.12 38.8C35.56 37.4 34.8 36.05 33.8 34.87C36.55 30.41 40.27 28 44.74 28Z', birds: 250 },
+  { id: 'instacart',  box: [1.25, 0, 22.75, 24], d: 'M15.629 9.619c1.421 1.429 2.58 3.766 1.917 5.152-1.778 3.715-15.04 10.226-16.169 9.1C.252 22.746 6.768 9.476 10.481 7.697c1.388-.66 3.724.51 5.152 1.92l-.005.014v-.012zm7.028-1.566c-.231-.855-.821-1.717-1.7-1.82-1.61-.186-4.151 2.663-3.971 3.339.181.69 3.766 1.875 5.1.915.691-.494.781-1.56.556-2.414l.015-.02zM17.666.158c1.198.324 2.407 1.148 2.551 2.382.261 2.259-3.732 5.819-4.68 5.564-.948-.251-2.618-5.284-1.269-7.162.695-.972 2.201-1.106 3.399-.788v.004h-.001z' },
+  { id: 'lyft',       box: [0, 3.8, 24, 20.19], d: 'M4.38 15.883c.036.042.125.135.125.135s-.094.059-.152.086a3.046 3.046 0 0 1-1.28.286C1.593 16.39 0 15.29 0 12.878v-8.78h3.512v9.365c0 .95.306 1.781.867 2.42zM24 11.122V7.61h-1.253c-.524-2.76-3.425-4.574-6.341-3.484-1.624.607-2.943 2.548-2.943 4.282v7.979a1608.8 1608.8 0 0 0 .153 0 3.495 3.495 0 0 0 2.38-1.077c.632-.658.98-1.522.98-2.432h1.463V9.366h-1.463V8.4c0-.375.198-.726.526-.909.9-.5 1.815.143 1.815.996v3.22c0 1.273.48 2.456 1.354 3.329a4.666 4.666 0 0 0 3.178 1.351H24v-3.51a1.17 1.17 0 0 1-1.17-1.17v-.586H24zm-14.927 1.17a.585.585 0 0 1-1.17 0V7.61H4.39v5.853a2.928 2.928 0 0 0 4.83 2.224c-.055.433-.294.792-.69 1.04-.373.234-.857.357-1.402.357a3.83 3.83 0 0 1-1.65-.382s-.093-.044-.21-.11v3.119a6.65 6.65 0 0 0 2.468.484c1.312 0 2.51-.41 3.371-1.155.967-.836 1.478-2.056 1.478-3.528V7.61H9.073v4.683z', birds: 250 },
+  { id: 'hitch',      text: 'hitch', birds: 250 },
+  { id: 'cambridge',  box: [0, 0.54, 37.37, 43.88], d: 'M0,0.54V23.08C0,34.16,5.82,37.32,8.62,38.84c0.51,0.28,9.14,4.57,9.69,4.84l0.37,0.2l0.38,-0.2c0.49,-0.24,9.18,-4.56,9.69,-4.84c2.8,-1.52,8.62,-4.68,8.62,-15.76V0.54ZM0.81,1.35H14.88V15.71H0.81ZM21.69,22.47v2.37H20.31V22.45H16.85v2.37H15.48v-2.4H14.31V16.26h1.26a0.66,0.66,0,0,1,0.64,-0.43a0.7,0.7,0,0,1,0.66,0.43h1a0.72,0.72,0,0,1,0.68,-0.43a0.69,0.69,0,0,1,0.64,0.43h1a0.71,0.71,0,0,1,0.63,-0.43a0.75,0.75,0,0,1,0.65,0.36l0.05,0.07h1.33v6.19ZM9,38.13C6.17,36.59,0.89,33.61,0.81,23.31H14.88V41.07C12.29,39.79,9.29,38.29,9,38.13ZM28.37,38.13c-0.29,0.16,-3.3,1.66,-5.88,2.95V23.31H36.56C36.48,33.61,31.2,36.59,28.37,38.13ZM36.52,15.67H22.49V1.35H36.56Z' },
+];
 // The illustrated avatar used for the small round portrait (E–H).
 const AVATAR = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQFBQQFBwsHBwYGBw4KCggLEA4RERAOEA8SFBoWEhMYEw8QFh8XGBsbHR0dERYgIh8cIhocHRz/2wBDAQUFBQcGBw0HBw0cEhASHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBz/wgARCAEAAQADASIAAhEBAxEB/8QAHAAAAQUBAQEAAAAAAAAAAAAAAAEEBQYHAwII/8QAGgEAAgMBAQAAAAAAAAAAAAAAAAMBAgQFBv/aAAwDAQACEAMQAAAB10DBuAAAIAAAABecGFgWIiyLWZ9HSakY5dgtiRMjE9VEiVQJgAAAAAAAABJBUIFEAUFJRvXuE1oNO8Nm17Rh6vR8y5+yHzlmyC12TO31L7PdPnDSV20obua2QAAAACQAgBFkQUgAA9RTzNphplXToysW7j2rkyPROpDyE9x8k5C8egPiNCLHYc9mKM1rT/mTcEsvQqUuCKABIAAAAAQCp6CEwfRc3vESzZtHJsjFi7mGbewy1GU+WvFizaqLIab1x7ciru7+LU+afG0ZV0eZz07LLaxX04NnWbR5UQFEUACQQIFAAUAxnId8xFyomVjdiqyGkrU85XZrMtPuYiJle3qy+C9iRq2f8VMi6XoDIt86SnZj3fP7voGLa5me8PHsAQAAkURYBU4xPVn5K2zbKN1+fnpcbdi+yZtkn1buOZ1O7hs4uvv15enIXz56E8OLviq7Zs6a0bm9E0WidriaLrFDvi5HLUpeQGzq9ERSYBeBKNgXcAgbfNX09hbl07Wsc16jbI9hKPh36p6yDxoz7p0ym+pfLRnaigeI+ccj1PQsCtvrOtXxvbg3i80q60ERUpY78CSRTh3ZTwyVKWAKyAoGd3urRf5+2PMtKbRo7e1/JtZO7Q+vWpWTyufZZqdcIasUmsa0505s+tkz4SyLyrbM7fmudrhZJT5MVNOBFQJV4y9TXyikWFRSBQCGp95iMvRpUo3dXXO9PTnPpauHC2iHaPW9HTDR+1Yrqc31Ybq8b2ozzq/1Rirm/i5Ql6CaMIAAAAAAJ6JFQISu2SCVohKnfaBDb8/p1lS2Xiulei3ZrX6y9W2xOe8ZrpT3NJxbL16qFgXeEjWsxpx217Fz9ZQEdmEUARUD0ipIKhAoigrV0E12oaNDq0Zfa6j3aqerVvg1tcSHjQIZUnGg8LqzioalWKNqFzZeClfulI2DRled1SkoAQIEgigKgAnpFAABRED0AGOwmmZSyl1mcuvefVOtPTNG2wuKmPTY+tfc52xdXe1vbzZrc8t1GaKiFbCBEoogKBMAoAvkD0gAIoACgwxraaRRuUv4b3uw7B6h3fO6bd1aULRFbn4Wy6Hy4W/Zh0yxw01j1p59eWKAIBFAAAUCRBQEUABUAUUOdYstbz6s4zzfsyerlaMr97efq/DNkU7SK9VXTF+tpgbxzOp2mYaZYlEUYryKgCooInpAVUUARQEUBBYoiWg28TddS0CuzmHpOYyVcI05PF69D6sud99Pm7ry6bs3lGjw+6c1Mrvidq+rHpKUW0aMkkCxdAAAQPQKCDJjNZaK5MLr6sYvmxHprz8WW4nq/wCs22692ffl9p21dLasU57dCfJ6UhW/bxByrdgpWrH1Xi66HIn5nPpejr8VSTo6XFK3/8QAMBAAAgIBAwIFAwMDBQAAAAAAAgMBBAAFERIGExAUISIwICNAFTE0FiQ1JTNBQlD/2gAIAQEAAQUC/wDKIoCD1moODbOc1HWq9UV9SqEbnVKs/qu3AafrQ3As6nWpSpoOD8VzoSjXtRa5tpqocuw5ObzJFqBconaQtyuaVs6Z0Lu96rqTluTrD0uBgtH8LV9RmrVvWUu0i6feOsqSgh5SG4y2SLK5w0m19plg4Q8l1bTE5NwmI0nWObFvU2PwNQs+TRr9xbhYZlLGFzW77blTI02Dzdc8vjS9fNeaBhTB139uZZxybA5Q1CaZ3boKCpY8yv5nthCdW1gnVzOcpCJrYfuWe2DY8uTa6rGQ9qQKRmfXJ3nNpGZn05byt2x9/uD06/et82onxxzyrsLtJmLPrxCxDacwUwSsiZz3ziNPayV6RJrjQZHHaKcA/R3LggkJidsTHOampbB813U969kwsYe8TMYuTyOcwGnkWI07ni9MAZRS5YCICOGdkcNMHl7SFvG5TOk2Bks0R8V7NaYNHy69oz6rmM3wnlOUKJWMCgGwV4jA0uDyNP5QuiAYK+Mcc45I5MYQ7ZrFDv11q3kfTOmb8vT8vU7vZw8yw1xLdOpwlELjBXETGR4Rt4zk5MYYxOarW8tc7kuDo6x7oLbILl8RFA4RSWdXqKa3c8vWSna0uPtjkfuORkeG+TOTk5Ph1And5xwPoyvt4ifwEe3j1HvOltLcwPlYrz9oJ8BwRyBzbbJj145xyRyfTP8AnqKeGMiM6SDbTPED2+oz+iwkbKH15A4+1mln3ao/vGd9K8G9WnIbGcowi2mzqCq0T1SO/wDUu8r1wDkWg6OqB/tRncOlP8X9AHt9Bl9XUVckagwvbokf6bauhSSdy1bOdI1EsjSLSypWHINbe7j94G4jzJzp1ISTT0xEFpVVsQDKDuoB56Yc8I6YkF6V9IF4EXGPq6uX/ZRHcjQJ30q3XK5dZcRpYN6isEyoyxbguTQ0x07ML2ymZFtFrKv6PYmHLs0mqsBdReTy0vStP/Ubj7CaUVWdxP0gXLJnefpeyVjcSGp17NM6Dumf8azcMRpJOfOjoYeyViSyGEDxZPqMD69h0TDDjJnnI11xPAdunBmvqDa470Y2D6Ynafq1CNxTS7btZCLNLp6OGnSAwXZA88uvI2iG5t7lzyXtsXrtyLIn1KInJ/euJxrU/cRWj0+S5H2wj36l3Xs6dZB1R9MDOG+dvGnEkITySHIWjtgmS8EwZnHCxxxAaIzk9c7xU9U/IQwcK35JYInRIqGo8vcGctsM5bJOiu2NSSxibESN3UFpmrZK5hhI4p3ODn0vWNk6GrugyOEVhkEfLZXPebXFqdUjhbTZ4ggomGntDNTWuLduWZ2TbKLFlQDLrJra5Wfqpck3YnHN4qvz3h6fIOJz3T+awuTWDYONZJcOEuMaTa7katZNeJibGAqmvO9VmQKpAyfbEmthd3Uqmy/txfmYpxO6tEoqdSUkED87aqXze0xR0WeuU2yixfrwwLuiRdRpflq5LisMNgZGzZQnG6vSPFUBsXGBDNS1k98PdQacjy9H8LUq8VLpSMZXsd+tT49lioOFUa2/kllk1xDO1GTsEWGFFqxY7rakRb1D8PqOn5mnLYPBf2i05kLFhzs3VO1Ba2tYxrgFir7bMvswAak3jPd3V0uuWv8Aw7v8XWEeTvH711LPA6zhJR10zMaV32jpABOwLGzBzF1vqvm5umrhTPw7UcqusIGwD+VY60wLEFMwk1liyjaGRjTnJLiNs4N3T9HbKf8AI/DP1AvcjVaMlkyScp3o4peG8ajJD+oxDQtROX78EumibViiiFRU/kfhmYrwPWq9EMG/psgUqmJi0wS81O3f2KWmyEUzPNOp8JEeMVf5P4VuyRHpiT1K5H+1EZZqQ2LGn9uZ0qcHQSPB6e54vRu2IUQCayuATl7zUTpfUXmvwG31ARd2yKmCtFIuyxc7jGbY6tBR5f1rTHLtxEMjlgrzbbJz/vfrjXvBPA6lwbPxtaCA/UJbFjcRG5PDzJ2HjMgRzPOq4W+Az4EOxEjlkEws22gf3nw29dQPlYafo6YBiWFiL62z9Vi4mrnO5YyK1ZJ2tV2zjvLGEzCjJLnglyhZkliGi4P2kcKN8jwmcHD/AGiMsuGsvciOPe0/ckN4CLUOWj0yL/bz9/D/xAAsEQACAQMCBgICAAcAAAAAAAAAAQIDBBESIRAgMDEyQRMiFEIFIzNDUVJh/9oACAEDAQE/AeXJkyZ6mTu8IbNXo1CfT8ng1YfBs7mSMhPodxzMZI28mU7P/YVrTJWUJFe2lS39EH0JItaPyz3FRSGkjUamRkTipxwxrRLSQ3XMkVNj+H++EhmxF8LtfzWQ8eeoiwf3aKlwo7Hy1JfqRjq3HB42NFVeyM5w8i+/qEe3IlxVKVRbFonCrhmhrePchSrastkYkVsVLWM3nJCnp2yXFNOrDJcRWhPi1yWslowTSVfP/D0alwTWpoe2+DVkqP7wLntjnt5YlgueyqL0QlqQtMN2TucPYdePdLcjcL2PS/sjOayLh/rzrYqXClDGClPSyacpZPkhH0K4XqJrdVbI8YvBlqXSzgo1ftuSnFeR8kMmvbJUqbkc930ow+SLiOTjIp1k1hj057FWpsUoOrPBW830rXyLu3/aJGbgfkscpVNi1o/Git5voZwSmWlOKpqUSRK3iz8eC9EKSQi6o/3IsjPPK5IlUHMyWl18T0y7GUxMfBF7WUYaf8mSNQU1w//EACoRAAIBAwIGAQQDAQAAAAAAAAABAgMREgQhEBMgMDEyQRQiQlEjM0Nh/9oACAECAQE/AeqxiOLXcsLZXLFjEcRrspC+1XLXXBI8cJRJLseBRL2HWiipq/0PVT+COtkijqI1dia7EGairy47DrNilJmJiiSKcnB3Qnkrk9pdTZS3RrvgZERuyS4aV/xoqexcXBj4Uma30RToOW5yqcfyJPHYUt9y9L9DhCXqaP8ArJ+z6G+PMUHuapqVO6FJP28EqlK1kiTH5I6hxROplvYoVGqcrFFvK3FPoq3yFfk2F5MWIkthDjYpL7JFHz11Vtcou7cCSxN57IhQutzlP5exKi/g3WzLWpMor57FOljO5Uhkim0opGLOX/0xUN5HtJD9e0tyrTstiDl4RaVvBK7dinT2J/pdrPCSZimidJp3Rd28lOG5VkqcLlP17Wo8Glr/AIscFI+nRjGBqa2bKXquxYSNTOTm0xOxHUNH1EyVVsZp6v8Amxx6cRRMSxqKGauvJ46dLTvLLg4mPD//xABBEAABAwIDBAYHBgUCBwAAAAABAAIRAxIhMUEEIlFhEBMycYGRICMwQEKhsTNSYnLB0RQkU+HwQ7JQY3OCksLx/9oACAEBAAY/Av8AhRc4gNGpWFS4oE0rWnIkymMv9Y/4W9r+y+zj8Iw8jqrWSfNv0Tbdmp2jOO0B3IONuPBD+Jq06U8XIPpuDmHUe7Pq5honvVlR7jR+4zdDkcAA3AdS20JzRUta7QlG5C6pvAaIOYUYwcZB5q5hgxhrKdWrlxazM/Ent2UCnfieAPdqrdr6t1MxbUpc+IVzTh7m+1sl0hvOFWIreqqNi8nOVcXyQjUJwGSmI5qWgOPIoGyORXV9l6MDfGNvFAs8kK1M5Zjku1F66p04yD+6eargz1THuB1MZoFlRrg7Ig+4iocG3tDjwC6lr2yx2Le/FWXEtztnJbw8U0figouBxYofAVtnqyg9mIGKAJhwyPBT8SMZHRU+ATgOEK+JJbbmmbdspDLXAVWt14HvU4Xt7QHdPt3POir07GdXJYNSSNUcYB+FOdxMSiDgEWnIqTi0ovYRPBFnaZwKkbp6IOfQF4qFa525+yNR4gVHNYD3Nge3oNHbc/cHMBVLDbTc7I4qby7loiG4A4rhzWAb4FHHDgVgFwW9dHEpttK4d6gumf8AM1pI+IqYn8uixzWCAVPYtnknDfHH29Da+2aFV3WU+WI/ROtfunFofmFDsu9YeawzUE+ZVxy5KBvu4MGShoE/FUPwqBPVf7lgIULH/wCLHIp8ATx5q1wWGLu9Na8Q6ZadQUxwycJ9tV2nZHeqebnNWEtPJY/RXkEtCt6uT81i1v8A7KTTDRw1UEm3hH7LIchw9IxrxRdG81W5O+hUV27w+aqU3OuDMne2DZhjjieSIpixmp5K1qp93QDr7IhPDcnZIF/aZmtp2fuf+ntqNUZB1pTWN7Twqfmmx7WkVhxW1Vv+z9enH2GHTUaGzcR4BAnJNeU3u9qwxlipblA/ROdxqH0McvSgeg+i7svEKpTOdMkH6Jqa7p3ntCgVWz0DoJcVhTjvUWeKxgjVX03AhU38DC8FyNQ+jBy9CB6VSBDK0OB+qcqJ4q52LzkFuh2PBXdU4jiXK5zQEBUO70xJ5hWGXO+6zFfYFpOpCJov8jkgScJTzwIKCotJaKjyXROPpR0c/Tp1xmx1vmiqXKUW3erYrQG3NzPBWW2NmLqxIHkFVe6juUjBfRcfODmpaW1I1GfkrXadD3BxHcMVVhzqZ0pNzPGSj/LlsHdqAmSpoOqV6Q1+JvdxQLhvdyr0+DMJTGP+zb2+5ChTo3tHaAwhCTJbhPpc/TFsXOMCVVoDaHPac94FOou1yKx++UXWOnm1dfWfvTLWlGpVhxcZKLKFPPO3JdljXHCQOk2mJW667k5RU2fxAUABoPIo7kH6pzYwK2ulGIbHzXK1PHMf7R7Vvc76KWG0hqdUIitRIlNtzLirRi7Vx0X+Ssce8qGiB6OXRj07Q+mTgcSEXatT/wA3tQ7Rpx7sk7iAGrqWdgtIIjNRq1xR+fTirWDxRWC7ljiFz6ZW31DrCrEdmFPN319qWnI4JwPay8QiXZ4iVWpuwp3n/PmsOkj4QiX9iM1uO8Dgt0oTLncG6qXMsA0lXM8ul7tSq7HTF7T5BXf6YxKpg5xJ9tDcC/eaeeqse0BxzLUM+xgh4dJGmnNQ0ypaSOSc0O7I1xTg8yYuu0UM0dnoUWxa7Mc1eZBnFXThxToO6HLahhdfoUNnb8Xa5D2+7F7Tc2eKOhGbTmFRcLZCfvyRC+adDt1NOXGUMZet2mOB3UQ7ZmieWaAp7IbSNGQnOOyG2ccArLHMceSiHXBWzn+ybEhzpXWPBvc47zTEq1jY/X3CXsBPHIqtTpU952OBxPiqcNguz5INd9mutAk4Sr6D7XswjQqn1oFOoIBD9ZwVQB7Jpuxxy5IXQIIzVN1ao1onUpzKRNV4f2Wt149y/iq7RLey0ZNQpkYgyeapNdhLslDTbGR+oWz0yZIb7m6lkx2+FdvF9wzT6YkTryTbZIbgsgeSPqWAnE4L7Kke8LAU2/laFujBWprsJ+HmqjnHCMO9UaWEl0uDvdGuaPWtcITXZHEkapobNpGfegy/dGU5q+mUb6eSBsw1RBZByCwbAWcIG3hvDiqpOczgqm1OGJZHf7pUP3Yd5FVazewTvNhTrl3KGeZzTQ/B/BGpUxlOceyXZcE3Vsq0DJT2tHcFu9l+B71SpUy4jWE9gybTYPr7pWH4D9FiJloKcwWhjtVg6JyeutuAgwJ1Uu+LiZUuy7QRnXEJjmnXzXWQYeJ5gqqRhicOa6w5qv3N/X3Rw5KhzYPonugYqJ7lc/CMBdrKpOzJZBHBNxyOITaYdhomF3YYMcdQrGGMJaRwKudcRmhuARlyVf8AK39fdN5wHeVs5/AEUBEOxQjHkrpcH8ld1m/EdyfvkvzlMYy428Sm3zDsgEDbjPRV5sb9T7n1FB0OzqVB8A/dO2is23ZqZy++meP16DGJVu9ydwXZlwwKmxR8Q+aLbcQIuW7HBA659AqbI8io1vZHxckRWHY7WEFvMjh7gWMurVRmyljHfoFO0RSo/wBIO7X5j+ipU2QGlunHVVaOhNwXcT08f0X9kGEfJcO5aDih0hUNqptio/dJGqYaNR9G4xAMt8kWGG7Q3tMn5jl7O+o9rGcXGF/K0H1vxu3GeZV23bTIP+hR3W/uV6mmKGzNyA1XrDgcI4K3xCD29tuI/ZOLcp109Dl0QR6VNn9MXFMaM7gmPsa5rs2lA7LWd/0qzrgfHMKx00q39N+fhx9MCo/fdkxuLj4LdA2WnxdvVPLILrCOsq/1axuP+dyLaP8A5FdZXJc4/DOJWOQyHDoxOPFfiCvaJ+837390HNMj2Re7TTiUS7tuMuXJv1XijGbV6xjXj42kT4r+Wrln/Lqb7f3CjaWdT+PNh8dPHp//xAApEAEAAgIBAgQHAQEBAAAAAAABABEhMUFRYXGBkaEQIDCxweHw0UDx/9oACAEBAAE/Ifq1MSpVR/6clNFKCYS5aoKPFeCUf9eLxTU3Eu4w5N9FW9YDvEZCh0yIfSKwvWmqvDJfOiob1JsXrHQ8Y4OIowW2uXd1Z3uAPGq7PKaWqaJX/K2TWx8kqV7Q1qsvWs4vg7wr15P1jL5y9QlbqfiL5uNZvEW6WjCnUR1Hrys1zMZLXEYUD1gCv3befS+dEWPKkMK76U+Wokduro6bGwXk07IZvL2en/ERTGg12Wf/ADmFXrnYUyvHhBTMWbuB0cH/AIhKMRQniZU7NwKsohjzsdYjQQ3VXtN5ibcHG3nP0lwa4L4O5lYC9dXnwNkOzLAtNHzFMsVdkhrf/BUFV4pByxBaFXKbEddvWE6C0ykKLUO+qYbgUn94x6zk8ozIXVpmIbNwZLCapwAN1+Ynlve+xlwY5PWUlXm8DhJzm0rtDlC/c6xWNjdFa8JrdAmlZDkdfEgvgoNC0BOyI/X4RuO7xKn2dLSOGDOJfFtmnbfaL9twnbNS41DUpM/2jCXXnDzKgb4afDp4RoPYddpQh9qGXfqQ1B/qeWS4GdduAHYAPONvNI1ezhN1hFdVWdLqP1qgLY9RiQVRtCryc+cbKryZTStIBikgNkUVSyb5fKUD3Img59pWPPdbDXAtsoiATZVpZ167lOImgrHZiuokr9H9qeYCZW7xiChPHHmZBz30Rq83OwdHrUMhnPP1bAtaOYVOLOg1R6dHhGkzdzA2ktAz1tLi7YcWuXOK3mC886IGUlcrw8YKpu6/zXLlQ6mcc/Fw5WvXP4gUEDdERWGOkq0voRfBsKes0vt0KQRLa6NRhPAcpWLgAoWpWJia1nP1dlR6Jafv5X17RWYp1h7QHKu4Io8SDbDbJlTI8plD8VX2VUcD3TL8zH8SsFwaVUaDHdTzA7jtYXzfxVLUdqrzIxJLkb9paJz0MGsK+yl9VnWSt+m+5N5NfTqayxL7rg5JaerGrdmLKeLrNw814dpgrKPNmFvHeVQUcrqCtTphWdSiWW/5Fz+pROISUQ1NRvbkmYGruOv91jqq1ac/xI2sPsen0tpl6TYa6S818EXr+7RYKrC93H2lPdVt/dyFZhQYhKmEJxOqODiMDMvgyjlYHXtwLhenif1TZCsHr8Fy/Hr+hrbTb8Elcx2G19omoUmpB+MSzPfKpwQlpZuYe0vCOE740NfCDHOY3ZgGusvGoxRk9+FfJofMUfc+TeK35wia7rJCGaGqv7zO0N+CE5SIOybjln0XGamaBBOZawouiMYovFzJDW/A3DPZWkhVD6Oo1Q5fnKBabeOIlTi5Pz9vl/oKj8a+pz81vOAG/wD1LC85V0jcxeTAl1qrHtFcyzoektmo+RsBbr9TESWlSzdF4J4NaNPGVylc19rlPBMkDQCu0rJ3g7U9/jBXTwcOZgN661uMfNz/AC+HjD56xjPNZr9iesKhC3Ye8YQ0V3nVgAcvDb2l1DKBXj+2P4oWoWY4D+qJfhX+aLDfRHtLevECj3TmUz1UzKby5GuJnTEsHj8BKlD2M3dw7Mqfspyb8Jg5teBxmIGWpy3T9QR9MwB/2JYFLXNafSvmodkW5+bQRG0Oq+ALCL3T9RWiZodqqviHWyBY8pi4WeD8wUkC4l6zcfnWl611lYzawKT3ikOOmhzmFdXY8oFMYjhq+h3M4PVFy75knHQnA/aYUrmoKuAaqcUt9krAii0i3dyyOPmDPHzsfPZnKTCpviHDsSuL3FOMtmWpt8AlTPq5Xmxx++MwACK2i6hQS0KuiUc52TACvGUGF841OUsOpmC1n9QHAd7nr7xdPrlT9WegH4+L8lfMF/TfEy+/tOEyTxLv7ExEe6c9KjS9tPnmC3JW11lBCc0cVYBBnjIJc4KmAHeWi8RTmT1hd6gPiTBvMV24RhG0222XnXnOWWkVPU3v+qBNnY7SpPAW9cH+esPjNRcS8Ki6Deo4tTMVneUEMii1bzMeiw7iccXhV7wwjCa01ujsCjus5pDcBZeY10c585kyttP91gJjYV6ECw0NPhCJp0Oi5/P1rFPQRgelPrN+jn5mJ1XJtUxfvFupSJ66x9pSx7TG3RVr0hiGtFTKY/jL4L595tSHdMSC7CwQz/CLwmHK4F97wmN1P4955eE2f7Lio9qW3AnGZoLRnZR0j5g5I6+V8dH1+DU7Bx55PObMwsRejNqDu+n9XrK9bGX0P/GLW1bw7sdsdT9vzLpKG3vmV1hFGCLaSy2T+IupOaZ6IgLpG4ecAMNbbIBvT6t2htWPq+b4fKHsdA7/AMxDswLBydZWLTsMa43K4itvKuq8/NUr6JAZwFfUIt0DLNHdMQ6y8IpBt4b17MDIZFsCMuvbkZ714bC0Dpz0nLHUbyG3rMdxV+LUryuPUgeSCpwL/ZHFbUKx6d3vN2iiUYTg9Yg6StJtsvNQZ0Dtern8/UPmSxHTB0XLEaqnmZFao7AgOgOzDOKuRpj2iO0WS1qDIcvWUL6/fXvL4D3gMGWs2WKs/wDZe8CrcW4iO3CzXR+fSaGIGug9ZigNHyP1L+OYcdboWKU0HBG+kbQrPcxH5S+nF1igyqsxxAV5rm5uW1bOLlYF1jnPeLqTxh5l1zCEuJBQ4DjjhjjbhLcDwDNcL37f8l6O/YD+JTO9Ct7oi2M+WKVcLMN4HtZyndz6xiKcvb0hUFmsS69cZQDMXgEuI2zC/G7C6vnt+IVWDhu2cX/pLNpo2int5wNwlQA6hJ0z9Tf0O+f30d4HnNXFWwWgzFK1tkJX9mUYZ9hB49PvDHklNzvUG1/hUCvVUBxn/YUpXCnR/EGsNgGDOXom5hBuaZjC30b6H994K/4H18h7kj2hsTkaYGMXnp7RkSzT2EYaaci77eUyOmk01f8AIR1VsnGxYuTwS0ZNR9NMbbA2edszGSgbS0ry+8o/ZsVe2Ul0h1T3j9C/GpXzVKhziy8BH/UYl6ZeOz1mowo1h/ceLLqj4ao6CV4igCs5YY5pbE6vcdsEocjuEbADsszgKdGiteXWV5Vdukx+TBX1jM0rliPbO/jpvpDCpo8qvBbl7ruZh/MvgFQyXTxEpZjWl6PH9MdzxwdxRwDq2gjIImFtu3biVnbUOp+4Dp3Xic6LZbfhKQ9kqt9WL6QQYODP4wtNdJsEyOROfq18OH41fxPuMu8VatK8jHZ5rDrFqCstvW4hGPIa/hv1JenTe9/mGFiLrEXYXUCsOzbgpN8TlcbO8GgDsOJTzQPmldKzd0QAoilZPEgMmOE0d+hMSYOorpvirwhW+Jwzk/8A0Lr6/F+gkGuMPePg3f6Y+Qw2vwlTxfvIQltNML9uJmcAjhFxY32Hk/PnC14mTT1XZmY1tNlyMPgVcbAZamwGTMrUV8JlGJN/BM/l8ZwfmJpEno3+Ihw2LzzTw+EyhYvyCt6mTtA1o7K8WvJ8pKiXSDPhzlj5NuN/Ddwio9+hb15CO9jW72jyFFvUdCOlwwDoRDJG4Gx0vWW142H9xMgRx0H+P1LORjuPROGF5orCUvgJRBFSmO+s0DUob4A7sFOaVoenlqKxNNeb9feCkd6S82MxXSDzU6JfFPzEgx2rvJv2GFVfCr/a6CCAREeSM//aAAwDAQACAAMAAAAQAATD1OXSo9CdjKCiEnPMtE8mD1H5DiUiJzFZGdTgWry7pDAAQjpI6jFUcLj3MlKAfB9JfaZHwTBfKhL0L+ZfNLh7iTno1MmbU0DMyv6OYu4RhfAkRTjSSXWMz9xnEjAHWHBumhKiB75Vk/jbjYnfpLTzV8orPnzTVHb2iiDm5zs8SbNJdlpN17u/oyL/ACUprfbQeeRgLWndsjU0w5hYZYHp8YffxMdaUUSVcwNz2wcCYwuQQVmjEJb5+tJB8E9nIv/EACgRAQACAgAEBQQDAAAAAAAAAAEAESExEDBBUSBhcZGhgbHB4dHw8f/aAAgBAwEBPxDwVEERNbgWCPLeyJEsxLLlFDmHp94NO5vkL0jgMslM8yIxUZlgpmXMK8cg2Y10Yls6ieqgLlDbh1mJl2e6dCDjxvWPaXnSQbEHwRpg4DdY61MdFsgpSJXB4AuoBFZSVKwuE6yi7mG4MNYgFENCJcSuAXArhcXKPKTE8sv4dStYqIvmxVkzRbIKudQhQ3wS4lSji4JUHTT+I3wtdXpOgP0xLm2CoJYFn1hHInnmUgw49syrd8bDwWPmglm18So7rBwQwI3JYgFZDSq838S52r/HjzFwy3UF98QbCLu8Ok3AG0hA0iC3EGw6D/sXC9fGlWRDu+Io9ov2rRq4Yzl2qXz+vpMJX3Xt8Zl1dJR00kVW3k2NP0gINjEAsfWJ0E9pn2IKg9YF5nKPqxk9ZkGyG5AWIIpO065mAcrdL2qJQrKmDQrXbycjZnQJnwXfr+oBKYvdRxoH1Kmo2aibO/7g+GLEQLWo63Lu53k/D3/mUbG5Q0zCXRMC5Ue/sgmObitwn//EACMRAQACAgEEAgMBAAAAAAAAAAEAESExQRAgUWEwcZGhsYH/2gAIAQIBAT8Q630pdQS1LLUyDKTPxkUtQpmVMhKJiY7Jhuuh3owZEqE4plEAWJQstKJWZ+A0GHtzKY3Ddygl/pG8wCmGWlzntel+X8yv5M3k2LC2V6B8QTxQzOmKwg32KGYjMAZbObS3EsGo8EQhLJK1cERD0QFxL0ragye5leCBMi46yuDjiS4w2eLMd08LFf2dBpuDZLHrXsk2xZK8VDjzOQcuKIkCyjBieOPknMbf5xLTqo7Kreol6kYLjDiWvMVKwji6YgzEF9V+4DL1331cQkOT+RVU4jEyDqF9Ykc8pm5o/fJML3ksqUlsQF8y3FXzuKuVjYzArg9Tdd7gFeFlfCCqf7HVhhDc/qGAgFiB8HxK41wwo+GK4C0YdtueVzUdh+LAwaiXGxuGWxqjR2I7ROpTnma0jX1GVkGq5fzH8sV7gND9MQydonMJaC4cJTieDH7iKpiWWQWptjuLd0f2UCdNXEZ//8QAKBABAAICAgEEAQUBAQEAAAAAAQARITFBUWEQcYGRoSCxwdHw4fEw/9oACAEBAAE/EPSpVyql+lzE1CUQCBhZQRRpp0ynUPQZInpRKlS/0ahmEf8A5Vi4fAKQDtXUqhMBFQWoOjKZUAVIVxH69hTc3ZktJaSkpai+AWbGAEl0SmOxU5iK1FOcsO3ES3eblQbsWLQIBLaxiGaxTqiDkyw3xcLdEWeITQQTQApO7rQTZYLL7z/M3ap9qKgXCPoET9PHpdS5f6bAVaDKscUmBGmAuC1C9ZuGKj/1S1N9iy2yjAbYFOdXYCdYtq7U1DMmgKOaOXdZKQfMqFqAEjard+z3FxwSQDQ1VfBxA82l7j+LjABEFoW87wnFe3LbfyckBoOK3cSbUhIYZBFrYlAmiAxHwRhABcFHAdEqLRoOl7wCy0ALGF6cnkGlHCOyajr1v1qa9DUfSowJUBU2zbYIHWquzkDzKNFOLXWu1qKoMViF/wAxQXNDZhwGTxFE62eDZwVd5oGuIh4g0bHLfnMaeDiodZM9/wBxy4PWUviz9otp2jKCbAeagH8hNK5dc2InYRFvB8OnOeHGmOPXKjKIKnlVyxaWvKLBZyZ67h5lESNhF6BybxApbEsALpzhhovuUD0FtyAmLDKbDj0TP6b/AEsPQhHx3yvp0aL4u4qyqamlHoD2vNMZl8uc+G8lOcfWajQtkquVY3j6gIdcDoevy+Io8ilqZZsPv7gOvLxnSFNmvxa8fEpscyG72LgeOIOYbl2VsNnFniy42GmkEfmm/fxFDFrRhD+1XiNsKIHlX2f7iMSiHjdih5T9orpNCmYLmn+FDdDFuRSpWFsKtwNZBY9bDWFgGaM964lejX6r/SEffAUC1EAHKqYnlTPKY0O9N2jWrjxtrRUIAC5wzjDG5167ALUdXdvdEdYXMHI7t5y/HxEc+wdDF/z7k2U87mMHw7PeuIcPg3gNY8lcsdMVCmGz+5Z1Ks7mg28dQINb2c3vLEnQvh/cWhEbH2RbtYUs5OBOD6g7SxFy5fVWR2hW2lBcDDlavV8S9QaCKWG8qnJeIM/qupd+lHcr0qEXH1BaaacJu7lHYozhbDkpFhecmCrWBgYI5LR/jiMqsYO8Dv8Ar4i+ZPIxfTUQIZCYeVswumvDYHssco94G/2YgcSgXQCtZzLMLEwPZ+KdaTuLOuzCwKWYflojxl1l52cHKWl5lprOUu6BYlD0ZbSH8G6I+AAv50zThgI48xriEsoVmZCapxy/tEEPE6txYaxieaCrtjVIRijeTD+b9EqH6K/TzCiQ5ToOWOfNDWmowhDpKBXw5EwMJlRG/eKlmbCPisxQtZAHwxHUCChgPneJdCLIie5Zrzcet1UWLrZT2M1sle6aynk1r5tzYSpwrJUawFlmjO3RUoY34pMneVgLavQTQzgIaLNe9ce01ooppePbqLXYK1A3g7xuJC2haBObPH7EWa8IFwsUw3Q8b8ymKC8qvZ5ho0WXWHNf0w6W1EFW8N5N8wy6BdhxeLUznETfpUqGv0DfqShECJSMbeppoxbsxyIatQ3iJxsQiL3Zw+IiGQ026+8ZqxSH2OPaVej0PnFihvndXK4moEVPGwPRmurzD6xji7Sq281nzcB0kyCHRQr7uVH1vLXkN+TfipiTeRGV8wkqz0yjim6xDBwMFKUXbBtLK0C1V2HWHHBLLZCBrDQOvKw1JSJpyH06f+QMU07HZYnh+EuIGPJtBEatRhix5g1sFaSJ+h1CMPUVTBUoNrKtUFKB1LC1Ku4RCqKoC33PGMO4DDI+PP6FW8qzRtKjk0vtePf2jBb9KCykp6FOW64PiDQwPaCy2czKrw87g0Ixai2uLZg0Edbh7lubjjWYIqoaIvhINlMoDTo6dfMSskKduP2EfiHhdmDKGzfSfKMTt45HTMUe69H1PUhlgteCIpn4DRBjSCPAW82hFTuqOcI+AP3KaoxyOrb+iJEpQ6AfvGBK9u4LG3JriIQNZhAs2c33CDDn33KAU15hjeCsTSsrsjDsfiXOWucx0q3BDUDNwi4sUea3+xCNZZ57as9n7RVYhxcDFr6qivESFETZAyPb+0TrXpUDMvPpuXbx5vUVRW12vomZtwxdf2Pyh9FocAOj4P2lcs9Aapgfb+JngSFaWlwTLSXFeDbC/mJoKiq021WoX9tv1AYNGYdkKzl1xCG4svHctArligHAL7U/7zG6CwTnJH8y2h5HSoH2v8sZ1Llka+D1KssbGJ6VK8S0vnkceCLL9LlLjNgEs+5c2B8WcPnMYQC05xlEe+Kmfer/AJmJ6QYAnLS1juGba8EixcLZppC24llJqNAojcqsrC/PECCiTd6Pf/YjkzZ0vJSt+xFHHXFP44x8w2NigwOzuYwYYl8GZPBWOA/2fiFQi8+Q7+q+pw5D7Mhb5iox16W7MnD/AJqCJnHpTu8hxLm4gej3DkqwBY08dla8y3NtWeV3+8rK1RVy3HYMbfHL0Xj/AMgxVLSA6wbfnviMq8wVrzQ25Vs81mvaxx8Sr4gVqXV90x2RckFa4v8A1RFZtFLqI7lZNB1bxj/al4kArw+zV+UhwewwvcPxADYSVqq1w+8fSgUMuQ0Dhc4ZrEw+KH8zJhE9wX1cI7ArC9rtigNc75jiPosMQ2l9z+0ZrKdB15irlczUI16BDCFCqh98FH3P5mdWh9QXNnvFW/mYC4BXNM/Mu6AOGQwVk+wZrKmIWp2xWs4CH21L3J6yRBMoON6i7tOmLrJSfGLImxbS5Rz5NRmo9yDNIsHJxxdvOD4jANXNI2/aQIeVgjWRSGqMqHdDnbVwxgUwuZtzbw5JiNyFx2AX4dOI96oDoRjjBzCA0ApwAfP4XDIglOHBrIM413c5IksuyeVJ8rFizn0MTCvk8+Yw3P4l36sIJoHbboojZQOaDmHVGDIEREtEEoKrcHsRQYCo9nx5JfXIwL4SY8x2srKna+y/aoZqqGkcN5f6DEbQohBAWCFqLr87i1Sr7gFWmDGW4IMKDTbts31ytyjqGCvjSO1Vl2cQrZNNVv7mY8N7Xw5hAMHQbzZE2JG4K0anVsrq2U4B2I5+4BuNXW7EbuBVpQcrQx859pTlV1kBV+bWJyQ/LZ+0qJHHpcYtxs7JzLg0elQ3Dei6XYbh+7LO0BdBvl5HnE6SgOrsHScd2RhBnc3giWhVNfZXR4555iAAy6T3ANexVQaLi9EPxdRn0Ua/iGQ0OnKvmKEq+XrMpTEVmo1bmqGm9wUErX/UthhqoexTS/eVrSU8PcVdsv2NxkXn0gsCNl6dpHCVWu9U/hYA+jvaWWpfoJzKm1xPQp9M3OULfRq/BeFuRkrhLPk+yALoAGKWlrYsdJFIHM60FHz9jCFWQBtwfB+8wYKczj4HghPk7ZislTJ1DW4MvMQMjTOJjSyqr2TloEB1xK6oOIPkLOSEQWpWg34lN5kODGdfEK8Ci8TR91odFUCtW/4ncjkWXFg36MH0IMPS60naRT+GbZW3JW/JeChPbAx8Gx95hnkxQWeDp4/qUWInYG6UKv4r6gZNN9XLnIB+IkyFDbx4lDIWHAjZ+R8xEnhFK9qA/DBMB+4J/B58WUA8r9xwJqpfwN4xuJ3mR3nY9+OYJBRiumGABEA1pBdRA2DBZp4t1KpX8lLRZ6Xft5uCwME53F+P4nvkBBWfDT4jK5iQx6ahuXmWBr1IlwbU4DqPNvC5PCNRclrzop5we25ggeWczPo1zUe91ClYLX8vncyWVk3uv34htXcHmml/iY+Ydmky4zu+sy8GlaIMhq3Lef8ACfklVsGFaMGG5acuQLcL/OBb8RTFpVi2CzRde16lhQoCKwsN7CXWL+Zk4ATODmiwrhWrp91rbM1G4U4pf7dQHUgR5u4/evuZ37YgJiwraF0d85ikXKsQbTgZ/PiWuGNJW8BpRyvQyqW+c16vpcu4lSol+gzUG5ZCrwUKXZ4BkgAbGp7AOH8OyyMsBLGbFX5LRmDfEqsaKgL4vyPiMTNtypezxuq8Ep2MsDFYwx4eenqHUkBJV24Y26t4qLAyjSxvRvGPzGaW3MasXWhFdSic8Ei72O610RH1SoJsWl3jmA7MTAWDA7YG2wCi8DLfGK8xGIweNDdXs3X7Sp+kolBWC9qK/aVPkgWpOWHN2OTMxfDGlAKsMNWWW9xvbo29gFV5WJcZUYkyIqOZdRc3DMqoQm4a56ADq4a8XUK2S4vLBRXF0LV1GAaCpc1AXfhy/wAzPmqGqNgdDydSnjw0ZQ9AU/CSzflkkA6NItWHxGAzCBuQwoEtZeag1gxBRAK4aG8y9BkrOBk93UKEqMsoa7x51iKhirrRpaBIA2rjW4egCHld/AOVQFFMYH4SznUsOrBTSXry17PcdCVaBEFMmbcGG32mRiPL2N52okY79bzHEM+j6CJ6al1BgZ0CJ4YzxR9AzCxYn2lHVU5+3VGtTKFr/GZdoEVQI0LfVqnIwXQMbl227t/jOYer+MR9nEobjcuewn/sMIWAVadGB9Q1at29YwIXx3BxG2Ss8vvD70rhq7c337S4SbbjooTC+HO+SaD+WjXb5C/PuDkxvJgJWnvhpvhhQgAoAqiLFl5iuLrqXNyoy8SoRv0ubQYMsVq3ygca2n2RDuvcofRlo1pYOdJoXbJ5VWC63Ly2FPA2oL224CtQRBk97LoNXXzfiKA1BYXSCprWveWXo3X2lbuGG6zows9je/eXOEV4SiU7vH3HZKSUl8rSl483YJeYl96vhg2sLCiW9lxgwQwthTDrLb1d1xajtw1oqvNr56ZdxYvpUSMIsqVCDHPpUrMNQ3KHKAHr+HhrvNAl6UYru+LvMDMqCsoMjk7cOqIVJ7Hh6BeDgw8OpkJQUsuUE1pSMJWQqoMh9nnXUpGARhYIXO9E+pnfw/n61K4da3CGBWckv+EK9xCa3JBeuSzPs1qUEWsxxWTiwdsXgq0AunD2DhwueJQyEDTRKqJH049b9GXG0uX6X6Hop2ykFpapvGAe4uEJQQRNmpYFeMjneYwPamNoWvbC1rG7jMwhUDS2rrbytxuqcoAEaAoyb+OI5GgFSUYPhSV3bGBGwYxOXdWqtpLiM7mdeU2qa6vGIV00cKApY2EyV3blESAAGs1Vla9ucqRPVRuTLq+1qw4F9TGODhlRE/VcW5xKlTUv1EqLWXju7RLjM2npp/cVllIs7U45+/hjEmhBLbKs01+IIjsCHIVurB9VzDPLAAgqm8NjRVdxKikUIXgOaSsZ+IpdUGBzL1UBliAXQOGlHNB1CoMaYxAYsraYt7Qy2AWTApbWW/y8Qro97KAaPLb8VHQcqvsRixlEolQCWuJ6Za9FSoEtlQghbNRDNBlyzZgON2dPxE4dm3wBNPmBQ0Fp5aA1V9lL5j10kCXzScYL6Y7UjcseigcABR/EVLa7igU4ugz+JT00CAAslnl/2Y4QvSu3fTr2qUzudGndHgz8kOoKsFAuAMLgr5wWsscU2WxeGbjlHwP8xIzcfQenv6jj9GmXBgUAKvBAlA8DA2TjDdbZo4CqxqxLAstC0rmIEboH44SHNxEImxgJk+Q56M4hm8ChtWGyqF02LRbLi2lnMtOq8mlswxfpJREVYK/GqPZjOVpFJsZdDvP4iBlJyuBuuM7dHECXAUO86Ws7Q12wqZo5JvOXXj49ocFROsyemVoFC7CU5MXcfdVtPdbYh4Ls0tBHwMQsDkR5PPpcq5Xq69D1D0AqAKugnDWh/LT4b2jVzgjxKJYvheBiBTnGEBQKLaP/ACVDol2yz5R7QDmfZrgBTOdzFDh2RQBEVg8PNdS1QhQDjkTCn+vEWQrafGqsd53/AOROmU4ANV1ftUS9BnKzwz29yugz2Ws8vmpQgA1LlbmKaSsnSf8AINBt7C73ZT4e5nqYzTpm+nYAotIZtaImMmdw4aojKzXPqLjiMuGYkCbb0lfyg+JgGP8AKKqf+6HRXYOegafPgoLT9InQAovKW+TcytsduSjHvz3FV9mz2ficPC6lg5wVWFeAYvjDxBGC0lVSgcIlP9JMQxSSzXzKgs1yR1QhYDTzCIeygu3x1CggKeLYChArruDLwZiUrmBpALsx/wAmV08VFP6v8S/WTvAftcCKtsClHKxDaNRdz4EYetj8AbNqH5tHGG8lPlvkNREUSnphqJKguHCFF5pHxX3KrzGC/wCxB4L95nRM6sFC9+HtgIovdGx7LH3ftCVNZp6VP1fiMIBQ11AjO4dxzMSALR1Tn+RTmEEmIbYPCPK2P8jDdZl0ANUuDgXCZcIedTdEBtGQ0jqCjg1zzBzMy4Euizu5jv7eYQyNTCox28QwUyvcUxvRKynIgwLQLbmhcpg/5EfL2r0AvQod5eYo7I9wfxM6BVKeP9cLcncs22fi5i1EEvY4zqlI/cpT9gnxafU+GWhChsr2Ap694wixCJYjyME//9k=';
 
@@ -228,12 +241,23 @@ function track(canvas, st) {
 /* ─────────────────────────── H · Flock ─────────────────────────── */
 // Boids over a sunset: align, cohere, keep apart, follow a wandering point, flee the pointer (and the dog).
 // Below, the family hangs out by the playground: the kids take turns on the slides, Ginger is on a leash and sometimes won't budge.
+// Every so often the birds gather into a shape, hold it for a few seconds and let go (H.formStart).
+
+/* The shapes the flock draws, one per logo: each paints itself filled, in its own units, inside box [x0, y0, x1, y1]. */
+const FORM = Object.fromEntries(LOGOS.map(l => [l.id, l.text ? {
+  font: '800 100px "Schibsted Grotesk", system-ui, sans-serif', birds: l.birds,
+  box(g) { g.font = this.font; const m = g.measureText(l.text); return [-m.actualBoundingBoxLeft, -m.actualBoundingBoxAscent, m.actualBoundingBoxRight, m.actualBoundingBoxDescent]; },
+  paint(g) { g.font = this.font; g.fillText(l.text, 0, 0); },
+} : { box: l.box, birds: l.birds, least: l.least, paint(g) { g.fill(new Path2D(l.d)); } }]));
+const FORMS = LOGOS.map(l => l.id);
+
 const H = {
   id: 'flock', soft: true,
   init() {
     this.cv = $('#h-canvas'); this.ctx = this.cv.getContext('2d'); this.land = document.createElement('canvas'); this.landDk = document.createElement('canvas');
     this.p = { x: 0, y: 0, vx: 0, vy: 0, in: false, last: -1e9, down: (x, y) => this.scare(x, y) };
     track(this.cv, this.p); this.n = 0; this.park = [];
+    this.form = null; this.fk = 0; this.formI = 0; this.formNext = performance.now() + 9000 + Math.random() * 3000;   // the first one comes soon
   },
   photo() {},
   enter() {},
@@ -255,6 +279,7 @@ const H = {
         const a = Math.random() * 6.283; this.vx[i] = Math.cos(a) * 2 * dpr; this.vy[i] = Math.sin(a) * 2 * dpr;
         this.ph[i] = Math.random() * 6.283; this.dep[i] = .72 + Math.random() * .56;
       }
+      this.form = null;
       this.makePark();
     } else {
       for (let i = 0; i < this.n; i++) this.y[i] = Math.min(this.y[i], this.skyBottom);
@@ -537,20 +562,93 @@ const H = {
     return best;
   },
   scare(px, py) {
-    const R = 280 * this.dpr;
+    const R = 280 * this.dpr, F = this.form;
+    // a fright near a shape breaks it up
+    if (F && Math.abs(px - F.cx) < F.hw + R * .4 && Math.abs(py - F.cy) < F.hh + R * .4) { this.form = null; this.formNext = performance.now() + 30000 + Math.random() * 20000; }
     for (let i = 0; i < this.n; i++) {
       const dx = this.x[i] - px, dy = this.y[i] - py, d = Math.hypot(dx, dy) + .01;
       if (d < R) { const f = (1 - d / R) * (reduced ? 2 : 7) * this.dpr; this.vx[i] += dx / d * f; this.vy[i] += dy / d * f; }
     }
   },
+  // Where a shape goes (device px): the open sky beside the text on a wide screen, above it on a phone.
+  // Null if there's no room for it, or not enough birds (a shape can ask for a flock of `birds` and a height of `least` css px).
+  formBox(f, b) {
+    if (this.n < (f.birds || 0)) return null;
+    const dpr = this.dpr, cv = this.cv.getBoundingClientRect(), copy = $('#flock .h-copy').getBoundingClientRect();
+    const x0 = this.narrow ? 16 * dpr : (copy.right - cv.left + 60) * dpr, x1 = this.W - (this.narrow ? 16 : 40) * dpr;
+    const y0 = (this.narrow ? 20 : 60) * dpr, y1 = this.narrow ? (copy.top - cv.top - 18) * dpr : this.skyBottom - 10 * dpr;
+    const asp = (b[2] - b[0]) / (b[3] - b[1]), most = clamp(Math.sqrt(this.n) * 14, 130, 340) * dpr;   // more birds, a bigger picture
+    const h = Math.min(most, y1 - y0, (x1 - x0) / asp), w = h * asp;
+    if (h < (f.least || 90) * dpr) return null;
+    return { x: (x0 + x1 - w) / 2, y: y0 + (y1 - y0 - h) * .4, w, h };
+  },
+  // n spots inside a shape painted w × h: an evenly spaced outline first, so it reads, then the inside looser.
+  spots(f, w, h, n) {
+    const q = Math.min(1, Math.sqrt(90000 / (w * h))), mw = Math.ceil(w * q), mh = Math.ceil(h * q);   // worked out on a small mask
+    const c = document.createElement('canvas'); c.width = mw; c.height = mh;
+    const g = c.getContext('2d', { willReadFrequently: true }), b = typeof f.box === 'function' ? f.box(g) : f.box;
+    g.scale(mw / (b[2] - b[0]), mh / (b[3] - b[1])); g.translate(-b[0], -b[1]); f.paint(g);
+    const a = g.getImageData(0, 0, mw, mh).data, inside = (x, y) => x >= 0 && y >= 0 && x < mw && y < mh && a[(y * mw + x) * 4 + 3] > 127;
+    const edge = [], fill = [];
+    for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) if (inside(x, y)) {
+      const e = !inside(x - 1, y) || !inside(x + 1, y) || !inside(x, y - 1) || !inside(x, y + 1);
+      (e ? edge : fill).push(x + y * mw);
+    }
+    // Outline spacing s and inside spacing 1.8 s, chosen so that P / s + A / (1.8 s)² = n.
+    const P = edge.length, K = (P + fill.length) / 3.24, u = (Math.sqrt(P * P + 4 * K * n) - P) / (2 * K), ne = Math.min(n, Math.round(P * u));
+    const px = new Float32Array(n), py = new Float32Array(n); let m = 0;
+    const pick = (pool, count) => {   // best of a few random candidates: the one furthest from the spots so far
+      for (let c = 0; c < count; c++) {
+        let bx = 0, by = 0, bd = -1;
+        for (let k = 0; k < 10; k++) {
+          const id = pool[Math.random() * pool.length | 0], x = id % mw, y = id / mw | 0; let d = 1e9;
+          for (let j = 0; j < m; j++) { const dx = px[j] - x, dy = py[j] - y, dd = dx * dx + dy * dy; if (dd < d) d = dd; }
+          if (d > bd) { bd = d; bx = x; by = y; }
+        }
+        px[m] = bx; py[m] = by; m++;
+      }
+    };
+    pick(edge, ne); pick(fill.length ? fill : edge, n - ne);
+    for (let i = 0; i < n; i++) { px[i] = (px[i] + Math.random()) / q; py[i] = (py[i] + Math.random()) / q; }
+    return [px, py];
+  },
+  // Start the next shape in turn (asked: someone clicked the avatar, so now, kite or not). Each spot takes the nearest bird still free.
+  formStart(t, asked) {
+    if (!this.n) return false;
+    if (!asked && (KITE.k || document.hidden)) return false;   // not while the kite is up: the flock is busy keeping clear of it
+    const g = document.createElement('canvas').getContext('2d'), { n, x, y } = this;
+    let nm, f, b, box;
+    for (let k = 0; !box && k < FORMS.length; k++) {   // one that doesn't fit this screen is skipped for the next
+      nm = FORMS[this.formI++ % FORMS.length]; f = FORM[nm];
+      b = typeof f.box === 'function' ? f.box(g) : f.box; box = this.formBox(f, b);
+    }
+    if (!box) return false;
+    const [px, py] = this.spots(f, box.w, box.h, n), tx = new Float32Array(n), ty = new Float32Array(n), free = new Uint8Array(n).fill(1);
+    const order = Array.from({ length: n }, (_, i) => i);
+    for (let i = n - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [order[i], order[j]] = [order[j], order[i]]; }
+    for (const j of order) {
+      const sx = box.x + px[j], sy = box.y + py[j]; let bi = 0, bd = Infinity;
+      for (let i = 0; i < n; i++) if (free[i]) { const d = (x[i] - sx) ** 2 + (y[i] - sy) ** 2; if (d < bd) { bd = d; bi = i; } }
+      free[bi] = 0; tx[bi] = sx; ty[bi] = sy;
+    }
+    const slow = reduced ? 1.6 : 1, gather = 3200 * slow, hold = 5500 * slow;
+    this.form = { name: nm, x: tx, y: ty, cx: box.x + box.w / 2, cy: box.y + box.h / 2, hw: box.w / 2, hh: box.h / 2,
+      t0: t, gather, t1: t + gather + hold, t2: t + gather + hold + 1600 };
+    return true;
+  },
+  // How firmly the birds hold their spots: eases in while they gather, 1 while the shape holds, eases out as they let go.
+  formK(t) {
+    const F = this.form, e = k => k < .5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2;
+    return t < F.t0 + F.gather ? e(clamp((t - F.t0) / F.gather, 0, 1)) : t < F.t1 ? 1 : 1 - e(clamp((t - F.t1) / (F.t2 - F.t1), 0, 1));
+  },
   // Each bird is a little doodled gull: two curved wings that flap, drawn level.
   drawBirds() {
-    const { ctx, n, x, y, vx, vy, dpr, ph, dep } = this, beat = reduced ? .5 : 1;
+    const { ctx, n, x, y, vx, vy, dpr, ph, dep } = this, beat = reduced ? .5 : 1, span = 3.6 * (1 - .3 * this.fk);   // (wings tucked in a little in a shape, for a crisper picture)
     ctx.strokeStyle = pal.bird; ctx.lineWidth = 1.25 * dpr; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.globalAlpha = pal.birdA;
     ctx.beginPath();
     for (let i = 0; i < n; i++) {
       ph[i] += (.2 + Math.hypot(vx[i], vy[i]) / dpr * .05) * beat;
-      const k = dep[i] * dpr, w = 3.6 * k, f = Math.sin(ph[i]), tip = -1.5 * k * f, c = -1.5 * k - .6 * k * f;
+      const k = dep[i] * dpr, w = span * k, f = Math.sin(ph[i]), tip = -1.5 * k * f, c = -1.5 * k - .6 * k * f;
       ctx.moveTo(x[i] - w, y[i] + tip);
       ctx.quadraticCurveTo(x[i] - w * .45, y[i] + c, x[i], y[i]);
       ctx.quadraticCurveTo(x[i] + w * .45, y[i] + c, x[i] + w, y[i] + tip);
@@ -578,6 +676,14 @@ const H = {
     const head = this.head; head.fill(-1);
     for (let i = 0; i < n; i++) { const c = clamp(x[i] / R | 0, 0, cols - 1) + clamp(y[i] / R | 0, 0, rows - 1) * cols; nx[i] = head[c]; head[c] = i; }
     const hawk = this.p.in && t - this.p.last < 1200, HR = 150 * dpr, DR = 150 * dpr;
+    if (!this.form && t > this.formNext && !this.formStart(t)) this.formNext = t + 6000;   // no room or not now: try again shortly
+    const F = this.form, fk = this.fk = F ? this.formK(t) : 0, VM = VMAX * 1.4;
+    // the shape drifts a little as a whole, and each bird bobs about its spot, so it never looks pinned
+    const fox = F ? Math.sin((t - F.t0) * .0004) * 10 * dpr : 0, foy = F ? Math.sin((t - F.t0) * .00055 + 1) * 5 * dpr : 0;
+    if (F && !F.let && t >= F.t1) {   // letting go: a soft push outward from the middle
+      F.let = true;
+      for (let i = 0; i < n; i++) { const dx = x[i] - F.cx, dy = y[i] - F.cy, d = Math.hypot(dx, dy) + .01, f = (.5 + Math.random() * .8) * dpr * slow; vx[i] += dx / d * f; vy[i] += dy / d * f; }
+    }
     for (let i = 0; i < n; i++) {
       let k = 0, cx = 0, cy = 0, avx = 0, avy = 0, sx = 0, sy = 0;
       const gx = x[i] / R | 0, gy = y[i] / R | 0;
@@ -594,15 +700,22 @@ const H = {
       const adx = ax - x[i], ady = ay - y[i], ad = Math.hypot(adx, ady) + .01, pull = Math.max(0, ad - 180 * dpr) * .00022;
       let fx = adx / ad * pull, fy = ady / ad * pull;
       if (k) { fx += (cx / k - x[i]) * .0012 + (avx / k - vx[i]) * .07 + sx * .2 * dpr; fy += (cy / k - y[i]) * .0012 + (avy / k - vy[i]) * .07 + sy * .2 * dpr; }
+      if (y[i] < 24 * dpr) fy += .14 * dpr; if (y[i] > this.skyBottom) fy -= .14 * dpr;
+      if (x[i] < 24 * dpr) fx += .14 * dpr; if (x[i] > W - 24 * dpr) fx -= .14 * dpr;
+      if (fk) {   // in a shape: head for the spot and slow down on arrival, in place of the flocking
+        let wx = (F.x[i] + fox + Math.sin(t * .0021 + i) * 1.3 * dpr - x[i]) * .05, wy = (F.y[i] + foy + Math.cos(t * .0017 + i * 1.7) * 1.1 * dpr - y[i]) * .05;
+        const ws = Math.hypot(wx, wy); if (ws > VM) { wx *= VM / ws; wy *= VM / ws; }
+        fx += ((wx - vx[i]) * .12 - fx) * fk; fy += ((wy - vy[i]) * .12 - fy) * fk;
+      }
+      // the pointer, the dog and the kite still scatter them, mid-shape or not
       if (hawk) { const dx = x[i] - this.p.x, dy = y[i] - this.p.y, d = Math.hypot(dx, dy) + .01; if (d < HR) { const f = (1 - d / HR) * .9 * dpr; fx += dx / d * f; fy += dy / d * f; } }
       for (const g of this.dogs) { const dx = x[i] - g.x, dy = y[i] - (this.ground + g.y - 16 * dpr), d = Math.hypot(dx, dy) + .01; if (d < DR) { const f = (1 - d / DR) * .5 * dpr; fx += dx / d * f; fy += dy / d * f; } }
       for (const r of P.rep) { const dx = x[i] - r.x, dy = y[i] - r.y, d = Math.hypot(dx, dy) + .01; if (d < r.r) { const f = (1 - d / r.r) * r.f * dpr; fx += dx / d * f; fy += dy / d * f; } }
-      if (y[i] < 24 * dpr) fy += .14 * dpr; if (y[i] > this.skyBottom) fy -= .14 * dpr;
-      if (x[i] < 24 * dpr) fx += .14 * dpr; if (x[i] > W - 24 * dpr) fx -= .14 * dpr;
       vx[i] += fx; vy[i] += fy;
-      const s = Math.hypot(vx[i], vy[i]) + 1e-6, cl = clamp(s, VMIN, VMAX) / s; vx[i] *= cl; vy[i] *= cl;
+      const s = Math.hypot(vx[i], vy[i]) + 1e-6, cl = clamp(s, VMIN * (1 - fk), VMAX + (VM - VMAX) * fk) / s; vx[i] *= cl; vy[i] *= cl;
     }
     for (let i = 0; i < n; i++) { x[i] += vx[i]; y[i] += vy[i]; }
+    if (F && t >= F.t2) { this.form = null; this.formNext = t + 35000 + Math.random() * 25000; }
     this.walk(t);
     ctx.clearRect(0, 0, W, Hh);
     if (LOOK.mix !== LOOK.to) {   // mid-switch between light and dark: ease the blend along
@@ -987,6 +1100,7 @@ function play() {
   const reveal = () => setTimeout(() => $('#flock .hint').classList.add('in'), 3000);
   if (document.hidden) document.addEventListener('visibilitychange', reveal, { once: true }); else reveal();
   H.init(); H.resize(); play(); hint();
+  $('#flock .ava').addEventListener('click', () => H.formStart(now(), true));   // a small secret: the flock draws the next shape on request
   const loop = t => { H.frame(t); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
   let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => H.resize(), 80); });
